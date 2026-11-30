@@ -80,9 +80,9 @@
     </div>
   </section>
 
-  <section class="panel result" aria-labelledby="result-title" aria-live="polite">
+  <section class="panel result" id="result" aria-labelledby="result-title" tabindex="-1">
     <h2 id="result-title" class="sr-only">提案</h2>
-    <div id="summary" class="summary"></div>
+    <div id="summary" class="summary" aria-live="polite"></div>
     <ol id="blocks" class="blocks"></ol>
     <div class="actions" id="actions">
       <button type="button" class="btn primary" id="ics">カレンダーに追加（.ics）</button>
@@ -111,6 +111,11 @@
   <p>祝日は「国民の祝日に関する法律」に基づいて計算しています。春分の日・秋分の日は近似式による推定で、正式な日付は前年2月の官報で公表されます。法改正や特例には自動で追従しません。</p>
   <p>入力した内容は外部に送信されません。保存を選んだ場合だけ、この端末のブラウザに保存します。</p>
 </footer>
+
+<div class="minibar" id="minibar" hidden>
+  <span id="mini-text"></span>
+  <button type="button" class="btn primary" id="mini-go">提案を見る</button>
+</div>
 
 <script src="holidays.js"></script>
 <script src="planner.js"></script>

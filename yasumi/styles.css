@@ -80,7 +80,13 @@ select:focus-visible, input:focus-visible, textarea:focus-visible, button:focus-
 }
 
 .more { border-top: 1px solid var(--border); padding-top: 12px; margin-top: 4px; }
-.more summary { cursor: pointer; font-weight: 600; font-size: 14px; color: var(--text-2); min-height: 44px; display: flex; align-items: center; }
+.more summary { cursor: pointer; font-weight: 600; font-size: 14px; color: var(--text-2); min-height: 44px; display: flex; align-items: center; gap: 8px; list-style: none; }
+.more summary::-webkit-details-marker { display: none; }
+.more summary::before {
+  content: "+"; flex: none; display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px;
+  border: 1px solid var(--border-strong); border-radius: 6px; font-weight: 700; color: var(--text);
+}
+.more[open] summary::before { content: "−"; }
 .more[open] summary { margin-bottom: 8px; }
 .weekdays { display: flex; flex-wrap: wrap; gap: 6px; }
 .weekdays label { position: relative; }
@@ -151,9 +157,18 @@ select:focus-visible, input:focus-visible, textarea:focus-visible, button:focus-
 .d.blocked:not(.leave) { text-decoration: line-through; color: var(--blocked-ink); }
 .d .mk { position: absolute; top: 0; right: 2px; font-size: 8px; line-height: 1.2; }
 
+.minibar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: var(--surface); border-top: 1px solid var(--border-strong);
+  box-shadow: 0 -4px 14px rgba(0,0,0,.08); font-weight: 700; font-size: 15px;
+}
+.minibar[hidden] { display: none; }
+.minibar .btn { flex: none; }
+@media (min-width: 900px) { .minibar { display: none !important; } }
+@media (max-width: 899px) { body.has-minibar { padding-bottom: 72px; } }
 .site-footer { font-size: 12.5px; color: var(--text-3); padding-bottom: 40px; }
 .site-footer p { margin: 0 0 6px; }
 @media print {
   .panel { box-shadow: none; }
-  #form, .store, .actions { display: none; }
+  #form, .store, .actions, .minibar { display: none !important; }
 }

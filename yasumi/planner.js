@@ -44,7 +44,10 @@
      入力の解析
      ------------------------------------------------------------ */
 
-  var SEP = /\s*(?:[-~〜～ー−–—]|から)\s*/;
+  // 日付1つ: 2027-08-13 / 2027/8/13 / 2027.8.13 / 2027年8月13日 / 8/13 / 8.13 / 8月13日
+  var DATE_SRC = '(\\d{4}[\\/.\\-年]\\d{1,2}[\\/.\\-月]\\d{1,2}日?|\\d{1,2}[\\/.月]\\d{1,2}日?)';
+  // 行全体を「日付（区切り 日付）?」で照合する。split すると 2027-08-13 の「-」で分かれてしまうため
+  var LINE_RE = new RegExp('^' + DATE_SRC + '(?:\\s*(?:[-~〜～ー−–—]|から)\\s*' + DATE_SRC + ')?$');
 
   /**
    * 1つの日付表記を解析する。年が無ければ null の y を返す。
@@ -92,11 +95,19 @@
         errors.push({ line: lineNo, text: line.length > 30 ? line.slice(0, 30) + '…' : line, reason: reason });
       }
       if (line.length > MAX_LINE_LENGTH) return fail('1行は ' + MAX_LINE_LENGTH + ' 文字までです');
-      var parts = line.split(SEP);
-      if (parts.length > 2) return fail('「開始-終了」の形で書いてください');
-      var a = parseDateToken(parts[0]);
-      var b = parts.length === 2 ? parseDateToken(parts[1]) : a;
-      if (!a || !b) return fail('日付として読めません（例: 12/29-1/3、2027-08-13）');
+      var mm = LINE_RE.exec(line);
+      if (!mm) return fail('日付として読めません（例: 12/29-1/3、2027-08-13〜2027-08-16）');
+      var a = parseDateToken(mm[1]);
+      var b = mm[2] ? parseDateToken(mm[2]) : a;
+      if (!a || !b) return fail('日付として読めません（例: 12/29-1/3、2027-08-13〜2027-08-16）');
+      var before = ranges.length;
+      function noEffect() {
+        // その行が対象期間（前後の余白を含む）に1日も当てはまらないときは、黙って無視せず知らせる
+        var lo = period.start - MARGIN, hi = period.end + MARGIN;
+        for (var k = before; k < ranges.length; k++) if (ranges[k].end >= lo && ranges[k].start <= hi) return false;
+        ranges.length = before;
+        return true;
+      }
 
       if (a.y != null || b.y != null) {
         // 年を書いた行: 片方だけ省いた場合は、もう片方の年を使う
@@ -109,6 +120,7 @@
         if (end < start) return fail('終了日が開始日より前です');
         if (end - start > 366) return fail('1件の期間は1年以内にしてください');
         ranges.push({ start: start, end: end, line: lineNo });
+        if (noEffect()) fail('対象期間に当てはまる日がありません');
         return;
       }
 
@@ -120,6 +132,7 @@
         if (!isValidDate(y, a.m, a.d) || !isValidDate(ey, b.m, b.d)) continue;
         ranges.push({ start: H.toDay(y, a.m, a.d), end: H.toDay(ey, b.m, b.d), line: lineNo });
       }
+      if (noEffect()) fail('対象期間に当てはまる日がありません（2/29 はうるう年だけです）');
     });
     return { ranges: ranges, errors: errors };
   }
@@ -349,7 +362,7 @@
   function escapeIcsText(s) {
     return String(s)
       .replace(/\\/g, '\\\\')
-      .replace(/;/g, '\;')
+      .replace(/;/g, '\\;')
       .replace(/,/g, '\\,')
       .replace(/\r\n|\r|\n/g, '\\n');
   }

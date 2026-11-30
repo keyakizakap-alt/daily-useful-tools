@@ -68,11 +68,12 @@ try {
 
   // 会社の休み・不正な行
   await page.click('#more summary');
-  await page.fill('#company', '12/29-1/3\n13/40');
+  await page.fill('#company', '12/29-1/3\n13/40\n2026-08-13〜2026-08-14');
   await page.waitForSelector('#errors li');
   const errText = await page.locator('#errors').innerText();
   check('不正な行に行番号つきのエラーが出る', /2行目/.test(errText), errText);
   check('会社の休みがカレンダーに出る', (await page.locator('.d.company').count()) >= 3);
+  check('ISO 形式（2026-08-13〜2026-08-14）がエラーにならず反映される', !/3行目/.test(errText) && (await page.locator('[aria-label^="8月13日"].company').count()) === 1, errText);
 
   // 有給の不正値
   await page.fill('#leave', '99');
@@ -110,6 +111,12 @@ try {
   await phone.setViewportSize({ width: 360, height: 760 });
   await phone.goto(PAGE);
   await phone.waitForSelector('.block');
+  check('スマホで結果が画面外のとき、下部に要約バーが出る', await phone.locator('#minibar').isVisible());
+  check('要約バーに提案の要約が入る', /有給 \d+日 で/.test(await phone.locator('#mini-text').innerText()));
+  await phone.click('#mini-go');
+  await phone.waitForFunction(() => document.getElementById('result').getBoundingClientRect().top < window.innerHeight);
+  await phone.waitForFunction(() => document.getElementById('minibar').hidden);
+  check('「提案を見る」で結果まで移動し、バーが消える', true);
   const overflow = await phone.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   check('360px 幅で横スクロールが出ない', overflow <= 0, `はみ出し ${overflow}px`);
   if (process.env.SMOKE_SHOT_DIR) { // 画面の目視確認用（指定したときだけ保存）

@@ -36,6 +36,26 @@ test('全角数字・「〜」・「月日」表記・# メモを読める', () 
   assert.ok(got.includes('2027-05-01..2027-05-02'), `「から」区切りが読めていない（${got}）。直し方: SEP に「から」があるか確認する`);
 });
 
+test('年つきの ISO 形式（2027-08-13〜2027-08-16）と、片方だけ年つきの範囲を読める', () => {
+  const period = P.periodOf(2027, 1);
+  for (const [text, want] of [
+    ['2027-08-13〜2027-08-16', '2027-08-13..2027-08-16'],
+    ['2027-08-13', '2027-08-13..2027-08-13'],
+    ['2027-8-13 - 2027-8-16', '2027-08-13..2027-08-16'],
+    ['2027-12-29〜1/3', '2027-12-29..2028-01-03'],
+  ]) {
+    const { ranges, errors } = P.parseRanges(text, period);
+    assert.deepEqual(errors, [], `「${text}」がエラーになった: ${JSON.stringify(errors)}。直し方: LINE_RE が日付内の「-」で区切っていないか確認する`);
+    assert.deepEqual(ranges.map((r) => `${iso(r.start)}..${iso(r.end)}`), [want], `「${text}」の読み取り結果が違う。直し方: parseRanges の年つきの分岐を確認する`);
+  }
+});
+
+test('対象期間に1日も当てはまらない行は、黙って捨てずにエラーで知らせる', () => {
+  const r = P.parseRanges('2/29\n2025-01-01', P.periodOf(2027, 1));
+  assert.deepEqual(r.errors.map((e) => e.line), [1, 2], `期間外の行を知らせていない: ${JSON.stringify(r.errors)}。直し方: parseRanges の noEffect を確認する`);
+  assert.deepEqual(r.ranges, [], '期間外の範囲が残っている。直し方: noEffect で追加分を取り消す');
+});
+
 test('不正な行は行番号と理由つきで返し、正しい行は使う', () => {
   const { ranges, errors } = P.parseRanges('13/40\nあした\n8/13\n2027-02-30\n1/1-2/3-4/5', P.periodOf(2027, 1));
   assert.deepEqual(errors.map((e) => e.line), [1, 2, 4, 5], `エラーの行番号が違う: ${JSON.stringify(errors)}。直し方: parseRanges の fail 呼び出しを確認する`);
@@ -201,7 +221,9 @@ test('ICS は CRLF・終日・終了日の翌日指定・エスケープ・75オ
   for (const line of ics.split('\r\n')) {
     assert.ok(Buffer.byteLength(line, 'utf8') <= 75, `75オクテットを超える行: ${line}。直し方: foldIcsLine を確認する`);
   }
-  assert.equal(P.escapeIcsText('a,b;c\\d\ne'), 'a\\,b\;c\\\\d\\ne', 'TEXT 値のエスケープが違う。直し方: escapeIcsText の置換順（\\ を最初）を確認する');
+  // 期待値は文字の並びで書く（文字列リテラルのエスケープ誤りで、実装とテストが同じ間違いをしないように）
+  const BS = String.fromCharCode(92);
+  assert.equal(P.escapeIcsText('a,b;c' + BS + 'd\ne'), ['a', BS, ',b', BS, ';c', BS, BS, 'd', BS, 'ne'].join(''), 'TEXT 値のエスケープが違う（; , \\ 改行の前に \\ が必要）。直し方: escapeIcsText の置換文字列を確認する');
   const folded = P.foldIcsLine('DESCRIPTION:' + 'あ'.repeat(60));
   assert.equal(folded.split('\r\n').slice(1).every((l) => l.startsWith(' ')), true, '折り返した行の先頭に空白が無い。直し方: foldIcsLine の継続行を確認する');
   assert.equal(folded.replace(/\r\n /g, ''), 'DESCRIPTION:' + 'あ'.repeat(60), '折り返しで文字が壊れた。直し方: for...of で文字単位に処理する');

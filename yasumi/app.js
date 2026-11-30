@@ -191,6 +191,24 @@
   function setActions(enabled) {
     $('ics').disabled = !enabled;
     $('copy').disabled = !enabled;
+    if (!enabled) $('mini-text').textContent = $('summary').textContent;
+  }
+
+  /* スマホでは結果が条件の下に来るため、結果が画面外のあいだ下部に要約バーを出す */
+  function initMinibar() {
+    var bar = $('minibar');
+    $('mini-go').addEventListener('click', function () {
+      var r = $('result');
+      r.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+      r.focus({ preventScroll: true });
+    });
+    if (!('IntersectionObserver' in window)) return;
+    var io = new IntersectionObserver(function (entries) {
+      var visible = entries[0].isIntersecting;
+      bar.hidden = visible;
+      document.body.classList.toggle('has-minibar', !visible);
+    });
+    io.observe($('result'));
   }
 
   function renderSummary(result, leave, mode) {
@@ -207,6 +225,7 @@
       el('em', { text: result.totalDays + '日' }), mode === 'longest' ? ' の連休' : ' の休み'
     ]);
     s.appendChild(big);
+    $('mini-text').textContent = big.textContent;
     var sub = mode === 'longest'
       ? '有給' + leave + '日以内で、いちばん長くつながる1回の連休です。'
       : result.blocks.length + '回の連休に分けて取ると、休みの合計が最も多くなります。' +
@@ -355,6 +374,7 @@
   function init() {
     initYears();
     initWeekdays();
+    initMinibar();
     load();
     form.addEventListener('input', schedule);
     form.addEventListener('change', schedule);

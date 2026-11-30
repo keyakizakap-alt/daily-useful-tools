@@ -16,6 +16,7 @@
 /yasumi/tests
 /yasumi/package.json
 /yasumi/package-lock.json
+/yasumi/PR_DESCRIPTION.md
 
 # repo-harness（開発用。配信しない）
 /docs/specs

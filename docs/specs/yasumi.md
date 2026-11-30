@@ -18,6 +18,7 @@
 - [x] `yasumi/tests/holidays.test.mjs` で 2025・2026 年の祝日が内閣府の公表と一致する
 - [x] `yasumi/tests/planner.test.mjs` で最適化の結果がランダムな条件 60 通りの総当たりと一致する
 - [x] `cd yasumi && npm run smoke` の出力が `0 failed` で終わり、外部への通信が 0 件
+- [x] `yasumi/tests/planner.test.mjs` で `2027-08-13〜2027-08-16` 形式の入力がエラーにならない
 - [x] `yasumi/index.html` の CSP に `connect-src 'none'` を含む
-- [x] `feedback/review_report.md` に相当する `yasumi/feedback/review_report.md` がある
+- [x] `yasumi/feedback/review_report.md` にレビュー指摘の分類と対応が記録されている
 - [x] リポジトリ直下の `index.html` に `yasumi/` へのリンクがある
