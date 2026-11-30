@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'none'; font-src 'none'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>やすみつなぎ — 有給で連休をつなぐ</title>
+<meta name="description" content="祝日・週休日・会社の休みをつないで、限られた有給で最も長く休める日を提案します。入力した内容はどこにも送信されません。">
+<meta name="color-scheme" content="light dark">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="inner">
+    <p class="eyebrow"><a href="../">daily-useful-tools</a></p>
+    <h1>やすみつなぎ</h1>
+    <p class="tagline">祝日と週末をつないで、有給で長く休む日を見つけます。</p>
+  </div>
+</header>
+
+<main class="inner layout">
+  <section class="panel" aria-labelledby="cond-title">
+    <h2 id="cond-title">条件</h2>
+    <form id="form" novalidate>
+      <div class="row two">
+        <label class="field">
+          <span class="label">対象の年</span>
+          <select id="year" name="year"></select>
+        </label>
+        <fieldset class="field">
+          <legend class="label">期間</legend>
+          <div class="seg">
+            <label><input type="radio" name="startMonth" value="1" checked><span>1月〜12月</span></label>
+            <label><input type="radio" name="startMonth" value="4"><span>4月〜翌3月</span></label>
+          </div>
+        </fieldset>
+      </div>
+
+      <div class="row two">
+        <div class="field">
+          <label class="label" for="leave">使える有給</label>
+          <div class="stepper">
+            <button type="button" class="step" data-step="-1" aria-label="有給を1日減らす">−</button>
+            <input id="leave" name="leave" type="number" inputmode="numeric" min="1" max="40" value="5" aria-describedby="leave-unit">
+            <span id="leave-unit" class="unit">日</span>
+            <button type="button" class="step" data-step="1" aria-label="有給を1日増やす">＋</button>
+          </div>
+        </div>
+        <fieldset class="field">
+          <legend class="label">提案のしかた</legend>
+          <div class="seg">
+            <label><input type="radio" name="mode" value="total" checked><span>休みの合計を最大に</span></label>
+            <label><input type="radio" name="mode" value="longest"><span>1回の最長連休</span></label>
+          </div>
+        </fieldset>
+      </div>
+
+      <details class="more" id="more">
+        <summary>勤務の条件（週休日・会社の休み・取れない時期）</summary>
+        <fieldset class="field">
+          <legend class="label">週休日</legend>
+          <div class="weekdays" id="weekdays"></div>
+        </fieldset>
+        <label class="check"><input type="checkbox" id="includeHolidays" checked> 祝日は休み</label>
+        <label class="field">
+          <span class="label">会社の休み（1行に1件）</span>
+          <textarea id="company" rows="3" spellcheck="false" placeholder="12/29-1/3&#10;8/13-8/15" aria-describedby="date-help"></textarea>
+        </label>
+        <label class="field">
+          <span class="label">有給を取れない時期（1行に1件）</span>
+          <textarea id="blocked" rows="2" spellcheck="false" placeholder="3/1-3/31  # 決算期" aria-describedby="date-help"></textarea>
+        </label>
+        <p class="help" id="date-help">「12/29-1/3」のように年を省くと毎年の休みとして扱います。特定の年だけなら「2027-08-13〜2027-08-16」。# 以降はメモとして無視します。</p>
+        <ul class="errors" id="errors" aria-live="polite"></ul>
+      </details>
+    </form>
+    <div class="store">
+      <label class="check small"><input type="checkbox" id="remember"> この端末に条件を保存する</label>
+      <button type="button" class="link" id="clear">保存した条件を消す</button>
+    </div>
+  </section>
+
+  <section class="panel result" aria-labelledby="result-title" aria-live="polite">
+    <h2 id="result-title" class="sr-only">提案</h2>
+    <div id="summary" class="summary"></div>
+    <ol id="blocks" class="blocks"></ol>
+    <div class="actions" id="actions">
+      <button type="button" class="btn primary" id="ics">カレンダーに追加（.ics）</button>
+      <button type="button" class="btn" id="copy">結果をコピー</button>
+      <span class="toast" id="toast" role="status"></span>
+    </div>
+    <p class="note" id="note"></p>
+  </section>
+
+  <section class="panel" aria-labelledby="cal-title">
+    <div class="cal-head">
+      <h2 id="cal-title">年間カレンダー</h2>
+      <ul class="legend" aria-label="凡例">
+        <li><span class="sw leave">有</span>有給</li>
+        <li><span class="sw holiday">祝</span>祝日</li>
+        <li><span class="sw company">社</span>会社の休み</li>
+        <li><span class="sw weekend"></span>週休日</li>
+        <li><span class="sw blocked">×</span>取れない</li>
+      </ul>
+    </div>
+    <div id="calendar" class="calendar"></div>
+  </section>
+</main>
+
+<footer class="inner site-footer">
+  <p>祝日は「国民の祝日に関する法律」に基づいて計算しています。春分の日・秋分の日は近似式による推定で、正式な日付は前年2月の官報で公表されます。法改正や特例には自動で追従しません。</p>
+  <p>入力した内容は外部に送信されません。保存を選んだ場合だけ、この端末のブラウザに保存します。</p>
+</footer>
+
+<script src="holidays.js"></script>
+<script src="planner.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
