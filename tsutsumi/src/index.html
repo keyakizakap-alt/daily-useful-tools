@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<title>つつみ帖 — ご祝儀・香典の包み方ナビ</title>
+<meta name="description" content="結婚祝い・出産祝い・香典・お見舞いなどで、いくら包むか・どの袋を選ぶか・どう書くかを1画面で確認できます。金額の縁起チェックと中袋の大字変換つき。">
+<meta name="color-scheme" content="light dark">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#result">結果へ移動</a>
+<main class="wrap">
+  <header class="head">
+    <p class="eyebrow">ご祝儀・香典・お見舞いの包み方ナビ</p>
+    <h1>つつみ帖</h1>
+    <p class="lead">場面と相手を選ぶだけで、包む金額の目安・袋の選び方・書き方がわかります。入力した内容は送信も保存もしません。</p>
+  </header>
+
+  <section class="panel" aria-labelledby="step1">
+    <h2 id="step1"><span class="num">1</span>どんな場面ですか</h2>
+    <div id="events" class="events" role="radiogroup" aria-labelledby="step1"></div>
+  </section>
+
+  <section class="panel" aria-labelledby="step2">
+    <h2 id="step2"><span class="num">2</span>相手との関係は</h2>
+    <div class="fields">
+      <label class="field">相手
+        <select id="relation"></select>
+      </label>
+      <label class="field" id="religion-field" hidden>宗教・宗派
+        <select id="religion"></select>
+      </label>
+    </div>
+  </section>
+
+  <section class="panel result" id="result" aria-labelledby="step3" tabindex="-1">
+    <h2 id="step3"><span class="num">3</span>包み方</h2>
+    <div id="result-body" aria-live="polite"></div>
+  </section>
+
+  <section class="panel" aria-labelledby="step4">
+    <h2 id="step4"><span class="num">4</span>金額と名前を確かめる</h2>
+    <div class="fields">
+      <label class="field">包む金額
+        <input id="amount" type="text" inputmode="numeric" autocomplete="off" placeholder="例: 30000 または 3万" maxlength="20" aria-describedby="amount-result">
+      </label>
+      <label class="field">名前（任意・袋の図に表示）
+        <input id="name" type="text" autocomplete="off" placeholder="例: 山田 花子" maxlength="10" aria-describedby="name-hint">
+        <span id="name-hint" class="hint">10文字まで。袋の図にだけ表示し、保存はしません。</span>
+      </label>
+    </div>
+    <div id="amount-result" class="amount-result" aria-live="polite"></div>
+  </section>
+
+  <footer class="foot">
+    <p id="common-note"></p>
+    <p>作法は地域・宗派・家によって異なります。迷うときは、家族や式場・葬儀社に確認するのが確実です。</p>
+    <p><a href="../../">daily-useful-tools のトップへ</a></p>
+  </footer>
+</main>
+<script src="logic.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
