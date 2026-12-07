@@ -9,6 +9,7 @@
 | そらならべ | `weather/` | 日本の天気を、ならべて見る |
 | くもみち | `gcp-cert/` | Google Cloud 認定 全冠ナビ（非公式） |
 | おくるまえに | `mail-check/` | 送信前のメール点検 |
+| よみとき | `yomitoki/` | 貼るだけで読み解く開発者の検査台 |
 
 ---
 
@@ -156,6 +157,18 @@ npm audit       # 依存監査（依存0件）
 [`mail-check/docs/architecture.md`](mail-check/docs/architecture.md)、
 レビューと修正の記録は [`mail-check/feedback/review_report.md`](mail-check/feedback/review_report.md) にある。
 
+
+## よみとき — 貼るだけで読み解く開発者の検査台 (`yomitoki/`)
+
+JWT・JSON・Base64・URL・UNIX時刻・cron式・正規表現・UUID・色コードを、1つの入力欄に貼るだけで判別し、日本語で読み解く。
+道具を一覧から選ぶ必要はなく、確からしい順に「読み方」を並べて切り替えられる。見えない文字（ゼロ幅文字・BOM・全角スペースなど）も毎回数え、取り除いた文字列をコピーできる。
+
+- 入力は送信も保存もしない。`index.html` の CSP（`connect-src 'none'`）で通信を止めている。保存するのは表示の明暗の設定だけ。
+- JWT の署名は検証しない（画面にも明記）。
+- ビルド不要。ES モジュールを分けて置いている（`src/core` が判別と計算、`src/analyzers` が読み方ごとの処理、`src/ui` が描画）。
+- デザインは general-skills の `app-design-foundation` の「計器」トークンを写して作った。決定は `yomitoki/DESIGN.md`、仕様は `docs/specs/yomitoki.md`、画面の確認用スクリーンショットは `docs/yomitoki/screenshots/`。
+- トークンを変えたら再生成する: `python3 ../general-skills/skills/app-design-foundation/scripts/build_tokens.py yomitoki/tokens/yomitoki.light.tokens.json yomitoki/tokens/yomitoki.dark.tokens.json --selector ':root' -o yomitoki/styles/tokens.css`
+- テスト: `npm test`（`tests/yomitoki.test.mjs`）
 
 ## そらならべ — 日本の天気を、ならべて見る (`weather/`)
 

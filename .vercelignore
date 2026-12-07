@@ -20,3 +20,9 @@
 # そらならべのサーバー通知: 鍵を作るスクリプト（開発用。配信しない）
 /scripts/push
 /tests
+
+# よみとき（開発用。配信しない）
+/docs/yomitoki
+/yomitoki/tokens
+/yomitoki/package.json
+/yomitoki/DESIGN.md

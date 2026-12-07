@@ -1,0 +1,6 @@
+{
+  "name": "yomitoki",
+  "private": true,
+  "type": "module",
+  "description": "よみとき — 貼るだけで読み解く開発者の検査台（ブラウザ内で完結）"
+}

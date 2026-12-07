@@ -1,0 +1,137 @@
+/* build_tokens.py が生成。直接編集せず、*.tokens.json を直して再生成する */
+
+:where(:root) {
+  color-scheme: light;
+  --p-color-grey-50: #F2F3F1;
+  --p-color-grey-100: #E6E8E6;
+  --p-color-grey-300: #C3C8C9;
+  --p-color-grey-500: #6B7276;
+  --p-color-grey-600: #50565B;
+  --p-color-grey-800: #24282B;
+  --p-color-grey-850: #1B1E21;
+  --p-color-grey-900: #131517;
+  --p-color-grey-950: #0D0F10;
+  --p-color-signal-300: #FF9A5C;
+  --p-color-signal-600: #B23C08;
+  --p-color-signal-700: #93300A;
+  --p-color-signal-100: #FBE2D2;
+  --p-color-signal-900: #4A2210;
+  --p-color-red-300: #FF8A80;
+  --p-color-red-700: #B3261E;
+  --p-color-green-300: #6FD39A;
+  --p-color-green-700: #1E6B3D;
+  --p-color-indigo-300: #9CBDF2;
+  --p-color-indigo-700: #1F4E8C;
+  --p-space-0: 0px;
+  --p-space-1: 4px;
+  --p-space-2: 8px;
+  --p-space-3: 12px;
+  --p-space-4: 16px;
+  --p-space-6: 24px;
+  --p-space-8: 32px;
+  --p-space-12: 48px;
+  --p-space-16: 64px;
+  --p-font-display: "IBM Plex Sans JP", sans-serif;
+  --p-font-body: "IBM Plex Sans JP", sans-serif;
+  --p-font-mono: "IBM Plex Mono", monospace;
+  --p-size-caption: 12px;
+  --p-size-small: 14px;
+  --p-size-body: 16px;
+  --p-size-lead: 19px;
+  --p-size-h3: 22px;
+  --p-size-h2: 30px;
+  --p-size-h1: 44px;
+  --p-size-display: 64px;
+  --p-motion-duration-instant: 100ms;
+  --p-motion-duration-short: 200ms;
+  --p-motion-duration-medium: 300ms;
+  --p-motion-duration-long: 500ms;
+  --p-motion-easing-standard: cubic-bezier(0.2, 0, 0, 1);
+  --p-motion-easing-enter: cubic-bezier(0.05, 0.7, 0.1, 1);
+  --p-motion-easing-exit: cubic-bezier(0.3, 0, 0.8, 0.15);
+  --color-bg-canvas: var(--p-color-grey-50);
+  --color-bg-surface: var(--p-color-grey-100);
+  --color-bg-sunken: var(--p-color-grey-100);
+  --color-text-primary: var(--p-color-grey-900);
+  --color-text-secondary: var(--p-color-grey-600);
+  --color-text-on-accent: var(--p-color-grey-50);
+  --color-border-rule: var(--p-color-grey-300);
+  --color-border-strong: var(--p-color-grey-500);
+  --color-accent-fill: var(--p-color-signal-600);
+  --color-accent-text: var(--p-color-signal-700);
+  --color-focus-ring: var(--p-color-signal-600);
+  --color-status-danger: var(--p-color-red-700);
+  --color-status-success: var(--p-color-green-700);
+  --color-code-key: var(--p-color-indigo-700);
+  --color-code-string: var(--p-color-green-700);
+  --color-code-number: var(--p-color-signal-700);
+  --color-code-literal: var(--p-color-grey-600);
+  --color-mark-bg: var(--p-color-signal-100);
+  --color-mark-text: var(--p-color-grey-900);
+  --font-display: var(--p-font-display);
+  --font-body: var(--p-font-body);
+  --font-mono: var(--p-font-mono);
+  --radius-control: 0px;
+  --radius-surface: 0px;
+  --border-width: 1px;
+  --button-primary-bg: var(--color-accent-fill);
+  --button-primary-text: var(--color-text-on-accent);
+  --button-padding-y: var(--p-space-3);
+  --button-padding-x: var(--p-space-6);
+  --button-min-height: 44px;
+  --button-radius: var(--radius-control);
+  --input-border: var(--color-border-strong);
+  --input-border-error: var(--color-status-danger);
+  --input-min-height: 44px;
+  --input-radius: var(--radius-control);
+  --list-row-padding-y: var(--p-space-3);
+  --list-row-padding-x: var(--p-space-4);
+  --shadow-raised: none;
+  --shadow-pressed: none;
+}
+
+:where(:root)[data-theme="dark"] {
+  color-scheme: dark;
+  --color-bg-canvas: var(--p-color-grey-950);
+  --color-bg-surface: var(--p-color-grey-850);
+  --color-bg-sunken: var(--p-color-grey-900);
+  --color-text-primary: var(--p-color-grey-100);
+  --color-text-secondary: var(--p-color-grey-300);
+  --color-text-on-accent: var(--p-color-grey-950);
+  --color-border-rule: var(--p-color-grey-800);
+  --color-accent-fill: var(--p-color-signal-300);
+  --color-accent-text: var(--p-color-signal-300);
+  --color-focus-ring: var(--p-color-signal-300);
+  --color-status-danger: var(--p-color-red-300);
+  --color-status-success: var(--p-color-green-300);
+  --color-code-key: var(--p-color-indigo-300);
+  --color-code-string: var(--p-color-green-300);
+  --color-code-number: var(--p-color-signal-300);
+  --color-code-literal: var(--p-color-grey-300);
+  --color-mark-bg: var(--p-color-signal-900);
+  --color-mark-text: var(--p-color-grey-50);
+}
+
+@media (prefers-color-scheme: dark) {
+:where(:root):not([data-theme="light"]) {
+  color-scheme: dark;
+  --color-bg-canvas: var(--p-color-grey-950);
+  --color-bg-surface: var(--p-color-grey-850);
+  --color-bg-sunken: var(--p-color-grey-900);
+  --color-text-primary: var(--p-color-grey-100);
+  --color-text-secondary: var(--p-color-grey-300);
+  --color-text-on-accent: var(--p-color-grey-950);
+  --color-border-rule: var(--p-color-grey-800);
+  --color-accent-fill: var(--p-color-signal-300);
+  --color-accent-text: var(--p-color-signal-300);
+  --color-focus-ring: var(--p-color-signal-300);
+  --color-status-danger: var(--p-color-red-300);
+  --color-status-success: var(--p-color-green-300);
+  --color-code-key: var(--p-color-indigo-300);
+  --color-code-string: var(--p-color-green-300);
+  --color-code-number: var(--p-color-signal-300);
+  --color-code-literal: var(--p-color-grey-300);
+  --color-mark-bg: var(--p-color-signal-900);
+  --color-mark-text: var(--p-color-grey-50);
+}
+}

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>よみとき — 貼るだけで読み解く開発者の検査台</title>
+<meta name="description" content="JWT・JSON・Base64・URL・UNIX時刻・cron・正規表現・UUID・色コードを、貼るだけで判別して日本語で読み解く。入力は送信も保存もしません。">
+<meta name="color-scheme" content="light dark">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+JP:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="styles/tokens.css">
+<link rel="stylesheet" href="styles/app.css">
+<script type="module" src="src/main.js"></script>
+</head>
+<body>
+<a class="skip" href="#input">入力欄へ移動</a>
+<header class="bar">
+  <div class="bar__brand">
+    <a class="bar__name" href="./">よみとき</a>
+    <span class="bar__tag">貼るだけで読み解く、開発者の検査台</span>
+  </div>
+  <div class="bar__side">
+    <p class="bar__privacy"><span class="dot" aria-hidden="true"></span>通信なし・保存なし</p>
+    <button type="button" class="btn-text bar__theme" id="theme">表示 <span data-theme-label>自動</span></button>
+  </div>
+</header>
+
+<main class="desk">
+  <section class="intake" aria-labelledby="intake-title">
+    <div class="intake__head">
+      <h1 class="label" id="intake-title"><span class="label__no" aria-hidden="true">01</span>入力</h1>
+      <p class="intake__metrics" id="input-metrics" aria-live="polite"></p>
+    </div>
+    <textarea id="input" class="field field--intake" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="intake-hint" placeholder="JWT、JSON、URL、UNIX時刻、cron 式などをそのまま貼る"></textarea>
+    <div class="intake__actions">
+      <button type="button" class="btn" id="paste">クリップボードから貼る</button>
+      <button type="button" class="btn-text" id="clear">消す</button>
+      <p class="intake__hint" id="intake-hint"><kbd>/</kbd> でいつでも入力欄へ</p>
+    </div>
+    <div class="hygiene" id="hygiene"></div>
+  </section>
+
+  <section class="readout" id="readout" aria-live="polite" aria-label="読み解き"></section>
+</main>
+
+<footer class="foot">
+  <p>入力はこの端末の中だけで処理し、送信も保存もしません。ページの設定（CSP）で通信そのものを止めています。保存するのは表示の明暗の設定だけです。</p>
+  <p><a href="../">daily-useful-tools へ戻る</a></p>
+</footer>
+</body>
+</html>
