@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GPT-6.3 Astra を体験する | Astra Guide</title>
+<meta name="description" content="GPT-6.3 Astraは何ができる？映像と音、Web制作、データ分析の体験デモと、Claude・Geminiとの用途別比較で紹介。">
+<meta name="theme-color" content="#030615">
+<link rel="icon" href="mark.svg"><link rel="preload" as="image" href="orbit.webp">
+<link rel="stylesheet" href="style.css"><script defer src="guide.js"></script>
+</head>
+<body>
+<main>
+<section id="top">
+<div class="sky"></div><canvas id="stars" aria-hidden="true"></canvas>
+<header>
+<a class="logo" href="#top"><img alt="" width="37" src="mark.svg">Astra Guide</a>
+<nav id="nav"><a href="#can">できること</a><a href="#demo">体験デモ</a><a href="#compare">モデル比較</a><a href="#faq">よくある質問</a></nav>
+<a class="external" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPTを開く <svg viewBox="0 0 24 24"><path d="M5 19 19 5M6 5H19V18"/></svg></a>
+<button id="menu" aria-controls="nav" aria-expanded="false" aria-label="メニュー"><span></span><span></span></button>
+</header>
+<div class="intro">
+<div class="tag">INTERACTIVE GUIDE</div>
+<h1>GPT-6.3 Astra</h1>
+<p>見て、聞いて、つくる。<br class="mobile">進化したAIを体験しよう。</p>
+<div class="buttons">
+<a class="btn white" href="#demo"><svg viewBox="0 0 20 20" fill="currentColor" style="stroke:none"><path d="M4 3Q4 1 6 2L17 9Q18.5 10 17 11L6 18Q4 19 4 17Z"/></svg>デモを体験する</a>
+<a class="btn glass" href="#compare"><svg viewBox="0 0 24 24"><path d="M4 20v-6M11 20V4M18 20V9" stroke-width="2.5"/></svg>モデルを比較</a>
+</div>
+</div>
+<div class="controls">
+<button id="sound" aria-pressed="false" aria-label="環境音"><i></i><span>SOUND OFF</span></button>
+<a class="scroll" href="#can">SCROLL<svg viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></svg></a>
+<button id="pause" aria-label="背景アニメーションを停止"><svg viewBox="0 0 24 24"><path d="M8 6v12M16 6v12" stroke-width="3"/></svg></button>
+</div>
+</section>
+<section id="can" class="wrap">
+<div class="label">CAPABILITIES</div><h2>Astraでできること</h2>
+<p>GPT-6.3 Astraは、OpenAIが2026年12月11日に発表したAIモデルです。<br>文章に加えて映像や音を直接読み取り、制作や分析にも使えます。</p>
+<div class="cards">
+<a href="#demo" data-choice="0"><canvas aria-hidden="true"></canvas><h3>映像と音を読み解く</h3><p>動画の中で何が起きたかを、動きと音の両方から読み取ります。たとえばテニスの打球音とボールの動きを手がかりに、軌道を推定できます。</p><b>音と動きを合わせる ↗</b></a>
+<a href="#demo" data-choice="1"><canvas aria-hidden="true"></canvas><h3>言葉からサイトを作る</h3><p>お店の雰囲気や載せたい情報を伝えると、画面をデザインしてコードを書けます。スマホでの見え方やボタンの動きも相談できます。</p><b>カフェのページを作る ↗</b></a>
+<a href="#demo" data-choice="2"><canvas aria-hidden="true"></canvas><h3>数字から原因を探る</h3><p>売上や費用の表を整理して、利益が変わった理由を調べられます。仮説と数字で確かめられることを分けて報告書にまとめられます。</p><b>お店の利益を調べる ↗</b></a>
+</div>
+</section>
+<section id="demo" class="wrap">
+<div class="label">PLAYGROUND</div><h2>3つの体験デモ</h2>
+<p>操作に合わせて結果が変わる模擬体験です。AIへの送信や推論は行いません。</p>
+<div class="choices" id="demos"><button aria-pressed="true">映像と音</button><button>Web制作</button><button>データ分析</button></div>
+<div class="lab">
+<div class="panel">
+<h3>ボールが弾む瞬間に、音を合わせて</h3>
+<p>ボールが床に触れるのは1秒後。音のタイミングを変えて、見え方の違いを試してみましょう。</p>
+<label>音のずれ <output id="offset"></output><input type="range" id="delay" min="-500" max="500" step="50" value="300"></label>
+<div class="actions"><button class="btn white" id="play">音付きで再生</button><button class="btn glass" id="sync">ずれを直す</button></div>
+</div>
+<div class="screen">
+<svg viewBox="0 0 440 218" id="movie" role="img" aria-label="1秒で床にバウンドするボールと放物線">
+<defs><radialGradient id="blue" cx=".32" cy=".24" r=".76"><stop stop-color="white"/><stop offset=".4" stop-color="#79cfff"/><stop offset="1" stop-color="#2547ef"/></radialGradient></defs>
+<path d="M0 184H440" stroke="#719fff"/><path d="M24 30Q122 30 220 166Q318 30 416 30" stroke="#8cb3ff" stroke-dasharray="3 6"/>
+<ellipse id="shadow" cx="24" cy="185" rx="23" ry="4" fill="#5282fa"/><circle id="ball" cx="24" cy="30" r="18" fill="url(#blue)"/></svg>
+<div class="line"><span id="tick"></span><i id="head"></i></div><div class="times"><span>0秒</span><span>1秒・着地</span><span>2秒</span></div><p id="status" aria-live="polite"></p>
+</div>
+</div>
+<div class="lab" hidden>
+<div class="panel"><h3>自家焙煎のカフェを紹介して</h3><p>店名と配色を指定すると、ページの見本に反映されます。完成したページはHTMLで保存できます。</p>
+<label>店名<input id="cafe" value="Luna Coffee" maxlength="24"></label>
+<label>お店の雰囲気<select id="theme"><option>深夜の喫茶店</option><option>森のテラス</option><option>夕暮れの海辺</option></select></label>
+<button class="btn white" id="save">HTMLを保存 ↓</button></div>
+<div id="preview"></div></div>
+<div class="lab" hidden>
+<div class="panel"><h3>売上が増えたら、利益も増える？</h3><p>先月の売上は100万円、費用は70万円。今月の数字を動かして、利益の変化を見てみましょう。</p>
+<label>今月の売上 <output id="salesVal"></output><input type="range" min="50" max="180" value="120" id="sales"></label>
+<label>今月の費用 <output id="costVal"></output><input type="range" min="30" max="150" value="100" id="cost"></label><button class="btn glass" id="reset">初期値に戻す</button></div>
+<div class="screen"><small>利益 ＝ 売上 − 費用</small><div id="income"></div><p aria-live="polite" id="reason"></p></div></div>
+<div class="prompt"><div><small>ChatGPTで試す依頼文</small><p id="example"></p></div><button class="btn glass" id="copy">コピー</button></div>
+</section>
+<section class="wrap" id="compare">
+<div class="label">MODEL COMPARISON</div><h2>用途で比べる、4つのAI</h2><p>何を任せたいですか？ 同じ課題に取り組んだときの成績と費用を比べられます。</p>
+<div id="tasks" class="choices"><button aria-pressed="true">プログラミング</button><button>専門業務</button><button>総合力</button></div>
+<div class="chart"><div id="summary" aria-live="polite"></div>
+<div class="legend"><span>モデル</span><span id="unit"></span><span>費用 / 課題</span></div>
+<div id="results"></div><small id="bench"></small></div>
+<p class="note">出典は<a href="https://openai.com/index/introducing-gpt-6-3-astra/" target="_blank" rel="noopener">OpenAIの発表資料 ↗</a>（2026年12月11日）。費用は評価時の1課題あたりの米ドル額です。月額料金とは異なります。テストごとに採点方法が違うため、同じ項目内で比較してください。</p>
+</section>
+<section class="wrap" id="faq"><div class="label">FAQ</div><h2>よくある質問</h2>
+<details><summary>GPT-6.2 Astraから何が変わった？</summary><p>音や映像の動きを直接扱えるようになりました。Web制作でも、855件の依頼を使ったOpenAIの比較で、評価者は約8割のケースで6.3のサイトを選びました。これは制作物の好みを比べた結果です。</p></details>
+<details><summary>どこで使える？</summary><p>発表時点では、ChatGPTとCodexのPlus、Pro、Business、Edu、Enterprise、そしてAPIで順次提供が始まりました。利用できるかはお使いの画面のモデル一覧で確認してください。</p></details>
+<details><summary>長い作業を任せられる？</summary><p>CodexやResponses APIには、試行を重ねながら数時間、ときには1日以上かけて作業する「Persistent mode」があります。ゴールと変更してよい範囲を先に伝え、公開や上書きの前に結果を確認しましょう。</p></details>
+<details><summary>初めて使うときのコツは？</summary><p>「誰のために」「何を使って」「どんな形でほしいか」を伝えます。たとえば「新人向けに、この研修動画から重要な操作を3つ、開始時刻付きで書いて」。個人情報や機密を含む素材は共有の可否を確認し、回答の時刻や数値は元の資料と照合しましょう。</p></details>
+</section>
+</main>
+<footer><a href="#top" class="logo"><img width="30" alt="" src="mark.svg">Astra Guide</a><small>非公式ガイド · OpenAIとは提携していません</small><a href="#top">トップへ ↑</a></footer>
+</body></html>
