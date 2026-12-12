@@ -7,12 +7,18 @@
 <meta name="description" content="GPT-6.3 Astraは何ができる？映像と音、Web制作、データ分析の体験デモと、Claude・Geminiとの用途別比較で紹介。">
 <meta name="theme-color" content="#030615">
 <link rel="icon" href="mark.svg"><link rel="preload" as="image" href="orbit.webp">
-<link rel="stylesheet" href="style.css"><script defer src="guide.js"></script>
+<link rel="stylesheet" href="style.css?v=2"><script defer src="planets.js"></script><script defer src="guide.js?v=2"></script>
 </head>
 <body>
+<div class="cosmos" aria-hidden="true"></div>
 <main>
 <section id="top">
 <div class="sky"></div><canvas id="stars" aria-hidden="true"></canvas>
+<div class="earth-scene" hidden>
+  <div class="atmosphere"></div>
+  <canvas id="earth" tabindex="0" role="slider" aria-label="地球を回転。左右にドラッグ、または矢印キーで操作" aria-valuemin="0" aria-valuemax="359" aria-valuenow="0"></canvas>
+  <div class="sun"></div>
+</div>
 <header>
 <a class="logo" href="#top"><img alt="" width="37" src="mark.svg">Astra Guide</a>
 <nav id="nav"><a href="#can">できること</a><a href="#demo">体験デモ</a><a href="#compare">モデル比較</a><a href="#faq">よくある質問</a></nav>
@@ -35,6 +41,7 @@
 </div>
 </section>
 <section id="can" class="wrap">
+<div class="planet moon" aria-hidden="true"><canvas data-world="moon"></canvas><span></span></div>
 <div class="label">CAPABILITIES</div><h2>Astraでできること</h2>
 <p>GPT-6.3 Astraは、OpenAIが2026年12月11日に発表したAIモデルです。<br>文章に加えて映像や音を直接読み取り、制作や分析にも使えます。</p>
 <div class="cards">
@@ -44,6 +51,7 @@
 </div>
 </section>
 <section id="demo" class="wrap">
+<div class="planet jupiter" aria-hidden="true"><canvas data-world="jupiter"></canvas><span></span></div>
 <div class="label">PLAYGROUND</div><h2>3つの体験デモ</h2>
 <p>操作に合わせて結果が変わる模擬体験です。AIへの送信や推論は行いません。</p>
 <div class="choices" id="demos"><button aria-pressed="true">映像と音</button><button>Web制作</button><button>データ分析</button></div>
@@ -76,6 +84,7 @@
 <div class="prompt"><div><small>ChatGPTで試す依頼文</small><p id="example"></p></div><button class="btn glass" id="copy">コピー</button></div>
 </section>
 <section class="wrap" id="compare">
+<div class="planet saturn" aria-hidden="true"><canvas data-world="saturn"></canvas><span></span></div>
 <div class="label">MODEL COMPARISON</div><h2>用途で比べる、4つのAI</h2><p>何を任せたいですか？ 同じ課題に取り組んだときの成績と費用を比べられます。</p>
 <div id="tasks" class="choices"><button aria-pressed="true">プログラミング</button><button>専門業務</button><button>総合力</button></div>
 <div class="chart"><div id="summary" aria-live="polite"></div>
@@ -83,12 +92,13 @@
 <div id="results"></div><small id="bench"></small></div>
 <p class="note">出典は<a href="https://openai.com/index/introducing-gpt-6-3-astra/" target="_blank" rel="noopener">OpenAIの発表資料 ↗</a>（2026年12月11日）。費用は評価時の1課題あたりの米ドル額です。月額料金とは異なります。テストごとに採点方法が違うため、同じ項目内で比較してください。</p>
 </section>
-<section class="wrap" id="faq"><div class="label">FAQ</div><h2>よくある質問</h2>
+<section class="wrap" id="faq"><div class="planet neptune" aria-hidden="true"><canvas data-world="neptune"></canvas><span></span></div>
+<div class="label">FAQ</div><h2>よくある質問</h2>
 <details><summary>GPT-6.2 Astraから何が変わった？</summary><p>音や映像の動きを直接扱えるようになりました。Web制作でも、855件の依頼を使ったOpenAIの比較で、評価者は約8割のケースで6.3のサイトを選びました。これは制作物の好みを比べた結果です。</p></details>
 <details><summary>どこで使える？</summary><p>発表時点では、ChatGPTとCodexのPlus、Pro、Business、Edu、Enterprise、そしてAPIで順次提供が始まりました。利用できるかはお使いの画面のモデル一覧で確認してください。</p></details>
 <details><summary>長い作業を任せられる？</summary><p>CodexやResponses APIには、試行を重ねながら数時間、ときには1日以上かけて作業する「Persistent mode」があります。ゴールと変更してよい範囲を先に伝え、公開や上書きの前に結果を確認しましょう。</p></details>
 <details><summary>初めて使うときのコツは？</summary><p>「誰のために」「何を使って」「どんな形でほしいか」を伝えます。たとえば「新人向けに、この研修動画から重要な操作を3つ、開始時刻付きで書いて」。個人情報や機密を含む素材は共有の可否を確認し、回答の時刻や数値は元の資料と照合しましょう。</p></details>
 </section>
 </main>
-<footer><a href="#top" class="logo"><img width="30" alt="" src="mark.svg">Astra Guide</a><small>非公式ガイド · OpenAIとは提携していません</small><a href="#top">トップへ ↑</a></footer>
+<footer><a href="#top" class="logo"><img width="30" alt="" src="mark.svg">Astra Guide</a><small>非公式ガイド · OpenAIとは提携していません<br>天体画像（切り抜き・縮小・色調整） <a href="https://www.solarsystemscope.com/textures/">Solar System Scope</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></small><a href="#top">トップへ ↑</a></footer>
 </body></html>

@@ -172,3 +172,69 @@ summary{font-size:16px}
 @media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
 @media(min-width:621px){.mobile{display:none}}@media(max-width:620px){h1{font-size:14.6vw}}
 @media(max-width:620px){.cards canvas{height:190px}}
+
+/* The Earth, its atmosphere and the sun use a shared projected radius. */
+main{overflow:clip}
+.earth-scene{position:absolute;bottom:0;width:100%;height:32%;--radius:98.5%;--rise:5%;z-index:0}
+#top:has(.earth-scene:not([hidden])) .sky{mask-image:linear-gradient(black 53%,transparent 71%)}
+#top{background:#010513}
+#stars{mask-image:linear-gradient(black 63%,transparent 71%)}
+#earth{display:block;width:100%;height:100%;cursor:grab;touch-action:pan-y;position:absolute;inset:0}
+#earth:active{cursor:grabbing}
+#earth:focus-visible{outline:1px solid #a4dfff;outline-offset:-3px}
+.atmosphere{position:absolute;top:1.6%;left:50%;width:calc(var(--radius)*2);aspect-ratio:1;transform:translateX(-50%);border-radius:50%;background:#295eff;box-shadow:0 -1px 3px 1px #fff,0 -3px 6px 1px #62e8ff,0 -5px 13px 4px #1781ff,0 -9px 33px 7px #004cff,0 -20px 80px 22px #0037e590}
+.sun{transform-origin:0 0;position:absolute;top:var(--rise);left:63%;width:clamp(340px,50vw,1000px);aspect-ratio:1;transform:translate(-50%,-50%);background:radial-gradient(circle,#fff 1%,#ddf5ffeb 2%,#aecfff77 5%,#397cff44 16%,#1854ff1f 40%,transparent 68%);mix-blend-mode:screen;pointer-events:none;animation:sunrise 7s ease-in-out alternate infinite}
+.sun:before,.sun:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 44% .36%,#fff 2%,#b4dfffaa 25%,transparent),radial-gradient(ellipse 18% 1.2%,#fff,transparent),radial-gradient(ellipse .55% 19%,#fff,transparent)}
+.sun:after{transform:rotate(43deg) scale(.62);opacity:.86}
+@keyframes sunrise{from{opacity:.82}to{opacity:1;scale:1.15;transform-origin:0 0}}
+.earth-scene:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(transparent 33%,#02051588 73%,#030610)}
+.controls{pointer-events:none}.controls>*{pointer-events:auto}
+.cosmos{position:fixed;inset:0;z-index:-1;background:linear-gradient(90deg,#010513a1,#01051326),url(space.webp) center 20%/cover;opacity:.7}
+.wrap{position:relative;isolation:isolate}
+#can:before{content:"";position:absolute;top:0;left:50%;width:100vw;transform:translateX(-50%);height:300px;background:linear-gradient(#030610,transparent);z-index:-2}
+.planet{width:clamp(180px,16vw,280px);position:absolute;top:62px;right:4%;aspect-ratio:1;z-index:-1;pointer-events:none;--tone:#5b9fff;--tilt:-18deg;--orb-speed:19s}
+.planet canvas{width:100%;height:100%;border-radius:50%;box-shadow:-4px -4px 30px -11px var(--tone),-18px -8px 120px -28px var(--tone);transform:rotate(10deg)}
+.planet span,.planet:before{content:"";position:absolute;width:240%;height:58%;top:21%;left:-70%;border-radius:50%;transform:rotate(var(--tilt));border:1px solid #b6d8ff40}
+.planet span:after{content:"";position:absolute;width:5px;aspect-ratio:1;border-radius:50%;background:#fff;offset-path:ellipse(50% 50% at center);box-shadow:0 0 5px white,0 0 11px 2px var(--tone);animation:revolve var(--orb-speed) linear infinite}
+.planet:before{width:310%;height:82%;left:-105%;top:9%;border-color:#99cfff25}
+@keyframes revolve{to{offset-distance:100%}}
+.jupiter{--tone:#d6a89a;--tilt:14deg;--orb-speed:24s;right:0;top:55px;width:clamp(210px,19vw,300px)}
+.jupiter canvas{transform:rotate(17deg)}
+.saturn{--tone:#cfadfc;--tilt:-19deg;right:7%;top:85px}
+.saturn canvas{transform:rotate(-19deg)}
+.saturn:before,.saturn:after{content:"";position:absolute;inset:-82%;width:auto;height:auto;transform:rotate(-19deg) scaleY(.245);background:radial-gradient(closest-side,transparent 46%,#a5a0b145 49%,#f6d19d77 57%,#dcd0cacc 60%,#93818e99 70%,#fff0cdcc 74%,transparent 75% 77%,#d7b185ab 78%,#9890aa88 88%,transparent 90%),repeating-radial-gradient(closest-side,#fff1 0px,#fbecd066 1px,transparent 3px);mask-image:radial-gradient(closest-side,transparent 46%,black 50% 87%,transparent 90%);border:0}
+.saturn:after{clip-path:inset(50% 0 0 0)}
+.saturn span{width:330%;height:100%;left:-115%;top:0}
+.neptune{--tone:#4563ff;--tilt:24deg;--orb-speed:30s;right:-10%;width:clamp(320px,32vw,460px);top:65px}
+#faq details{max-width:66%;background:linear-gradient(90deg,#03061999,transparent)}
+.label{display:flex;gap:12px;align-items:center;text-shadow:0 0 15px #4583ff}
+.label:before{content:"";height:16px;width:16px;background:url(mark.svg) center/contain}
+.wrap>p:not(.note){max-width:70%;text-shadow:0 1px 6px #000}
+.wrap h2{background:linear-gradient(160deg,white 20%,#92bfff);background-clip:text;color:transparent;width:fit-content}
+.cards a,.lab,.chart,.prompt{background:linear-gradient(135deg,#132347be,#040a20e6 75%);border-color:#8dbaff47;box-shadow:inset 0 1px 0 #bbd9ff16,0 18px 65px #01031359;backdrop-filter:blur(10px)}
+.cards a{background:radial-gradient(ellipse at 50% 24%,#0350ab42,transparent 50%),linear-gradient(#060b2099,#050a1ef5),url(space.webp) center/cover}
+.cards a:nth-child(2){background-position:85% 15%}
+.cards a:nth-child(3){background-position:left 40%}
+.screen{background:radial-gradient(at top,#15396c95,#02071aef 88%),url(space.webp) center/cover}
+.row:first-child i,#income i{box-shadow:0 0 15px #74c6ff}
+footer{background:#020511d9}footer small{text-align:center}footer small a{text-decoration:underline}
+.still *,.still .planet span:after{animation-play-state:paused!important}
+@media(max-width:960px){
+.planet{right:0;width:20vw;top:80px}
+.neptune{width:36vw;right:-9%;top:130px}
+.wrap>p:not(.note){max-width:74%}
+}
+@media(max-width:700px){
+.planet{width:25vw;top:40px;right:-4vw}
+.planet span,.planet:before{opacity:.64}
+.jupiter{top:48px}
+.saturn{top:28px;right:0;width:min(18vw,90px)}
+.neptune{top:24px;width:29vw;right:-9vw}
+.wrap:has(.planet){padding-top:85px}
+.wrap h2{font-size:clamp(24px,6.7vw,32px);margin-bottom:28px}
+.wrap>p:not(.note),#faq details{max-width:none}
+.wrap>p,.wrap h2,details{text-shadow:0 0 8px #010512}
+.wrap h2{text-shadow:none}
+.cosmos{background-position:65% 0}
+footer small{text-align:left}
+}

@@ -195,6 +195,7 @@ function sky(c,w,h,t){
     c.beginPath();c.moveTo(x,y);c.lineTo(x+len,y-len*.57);c.stroke();
     c.beginPath();c.arc(x,y,1.5,0,7);c.fill();
   }
+  if(!document.querySelector(".earth-scene").hidden)return;
   const x=w* .63,y=h*.74,r=h*.23;
   const g=c.createRadialGradient(x,y,0,x,y,r);
   g.addColorStop(0,"#b2d7ff");g.addColorStop(.33,"#377bff66");g.addColorStop(1,"#0066ff00");
@@ -248,16 +249,17 @@ function paint(targets=visible){
     c.restore();
   }
 }
+const worlds=initWorlds(refresh);
 function loop(now){
   if(now-prev>=32){
     elapsed+=Math.min(65,now-prev)/1000;
-    prev=now;paint();
+    prev=now;paint();worlds.draw(elapsed);
   }
   request=requestAnimationFrame(loop);
 }
 function refresh(){
-  cancelAnimationFrame(request);paint();
-  if(!paused&&visible.size&&!document.hidden)request=requestAnimationFrame(loop);
+  cancelAnimationFrame(request);paint();worlds.draw(elapsed);
+  if(!paused&&(visible.size||worlds.visible.size)&&!document.hidden)request=requestAnimationFrame(loop);
 }
 const observe=new IntersectionObserver(entries=>{
   for(const entry of entries)entry.isIntersecting?visible.add(entry.target):visible.delete(entry.target);
@@ -270,13 +272,14 @@ function size(el){
   el.width=s.w*s.ratio;el.height=s.h*s.ratio;paint([el]);
 }
 const resize=new ResizeObserver(entries=>{for(const e of entries)size(e.target);refresh()});
-document.querySelectorAll("canvas").forEach((el,index)=>{
+document.querySelectorAll("#stars, .cards canvas").forEach((el,index)=>{
   const c=el.getContext("2d");
   if(!c){el.hidden=true;return}
   scenes.set(el,{c,index});size(el);observe.observe(el);resize.observe(el);
 });
 function setMotion(off){
   paused=off;
+  document.body.classList.toggle("still",off);
   $("pause").setAttribute("aria-label",off?"背景アニメーションを再生":"背景アニメーションを停止");
   $("pause").querySelector("svg").innerHTML=off?'<path fill="white" d="M6 4L19 12 6 20Z"/>':'<path d="M8 6v12M16 6v12" stroke-width="3"/>';
   refresh();
