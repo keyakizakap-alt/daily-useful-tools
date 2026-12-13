@@ -1,0 +1,10 @@
+# つつみ帖（tsutsumi/）用。リポジトリ直下の .gitignore と併用する。
+node_modules/
+.env
+.env.*
+!.env.example
+dist/
+build/
+coverage/
+*.log
+.DS_Store

@@ -20,3 +20,11 @@
 # そらならべのサーバー通知: 鍵を作るスクリプト（開発用。配信しない）
 /scripts/push
 /tests
+
+# つつみ帖: 開発用のファイル（配信しない）
+/tsutsumi/docs
+/tsutsumi/tests
+/tsutsumi/feedback
+/tsutsumi/PR_DESCRIPTION.md
+/tsutsumi/package.json
+/tsutsumi/package-lock.json
