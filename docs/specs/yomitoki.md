@@ -23,6 +23,7 @@
   - 色コード（#hex・rgb()）: 白・黒・地の色に対するコントラスト比と WCAG 2.2 AA の合否（app-design-foundation の check_contrast.py と同じ式）。
   - どの読み方でも、見えない文字（ゼロ幅文字、BOM、ノーブレークスペース、全角スペース、制御文字、文字の向きを変える制御文字）、曲がった引用符、行末の空白、全角英数字を「混入物」として数え、取り除いた文字列をコピーできる。
   - 入力は送信も保存もしない。CSP の `connect-src 'none'` で通信を止める。保存するのはテーマの設定だけ。
+  - 見せ方: 判別した型を表示窓で文字送り、JWT・URL・UUID・cron の分解図、cron の7日間グリッド、JWT の有効期間バー、日本時間と UNIX 秒の時計（押すと入力に入る）、空の入力欄で見本を打ち替える。
   - デザインは app-design-foundation の「計器」方向のトークンを写し、書体の対比のレバーを変える（判別した型を等幅の大きな文字で示す）。
 - やらないこと:
   - JWT の署名検証、暗号化・ハッシュ生成、YAML・XML の解析、差分表示、サーバーへの送信、履歴の保存。
@@ -31,6 +32,7 @@
 
 - [x] `npm test` が終了コード0で終わる
 - [x] `tests/yomitoki.test.mjs` が9種類の読み方それぞれの判別と主要な出力を検査している
+- [x] `tests/yomitoki.test.mjs` が分解図・週間グリッド・有効期間バーのデータを検査している
 - [x] `yomitoki/index.html` に `connect-src 'none'` を含む CSP がある
 - [x] `python3 ../general-skills/skills/app-design-foundation/scripts/check_contrast.py yomitoki/tokens` の不合格が0件
 - [x] `yomitoki/styles/tokens.css` が `build_tokens.py` で `yomitoki/tokens/*.tokens.json` から生成されている

@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 
 import { analyzeWith, detectAll } from "../yomitoki/src/core/registry.js";
 import { buildSamples } from "../yomitoki/src/core/samples.js";
-import { describeCron, nextRuns, parseCron } from "../yomitoki/src/core/cron.js";
+import { describeCron, nextRuns, parseCron, weekHeat } from "../yomitoki/src/core/cron.js";
 import { cleanText, scanHygiene } from "../yomitoki/src/core/hygiene.js";
 import { contrast, parseColor } from "../yomitoki/src/core/color.js";
 import { findMatches, riskyPatterns } from "../yomitoki/src/core/regex.js";
@@ -135,4 +135,28 @@ test("画面: CSP で通信を止め、色はトークン経由で指定して�
   assert.doesNotMatch(src, /\.innerHTML\s*=|insertAdjacentHTML\(|document\.write\(/, "利用者の入力を HTML として差し込む書き方がある。直し方: textContent か h() を使う");
   const tokens = readFileSync(join(root, "yomitoki/styles/tokens.css"), "utf8");
   assert.match(tokens, /build_tokens\.py が生成/, "tokens.css が build_tokens.py の出力ではない。直し方: yomitoki/tokens の JSON から build_tokens.py で再生成する");
+});
+
+test("図: JWT・URL・UUID・cron は分解図を持ち、つなげると元の文字列に戻る", () => {
+  const cases = {
+    jwt: buildSamples(NOW).find((s) => s.id === "jwt").input,
+    url: "https://example.jp/a/b?x=1#top",
+    uuid: "0193a5b2-7c4e-7d21-9f3a-5e8b1c2d4f60",
+    cron: "*/15 9-18 * * 1-5",
+  };
+  for (const [id, input] of Object.entries(cases)) {
+    const parts = read(input).blocks.find((b) => b.type === "parts");
+    assert.ok(parts, `${id} に分解図がない。直し方: analyzers/${id}.js に type: "parts" のブロックを足す`);
+    assert.equal(parts.parts.map((p) => p.text).join(""), input, `${id} の分解図をつなげても元に戻らない。直し方: parts の text と区切り（sep）を見直す`);
+  }
+});
+
+test("図: cron の週間グリッドは7日間の実行回数と一致し、JWT は有効期間バーを持つ", () => {
+  const heat = weekHeat(parseCron("*/15 9-18 * * 1-5"), NOW, 540);
+  assert.equal(heat.total, 200, `平日5日×10時間×4回=200回にならない（${heat.total}）。直し方: core/cron.js の weekHeat の期間を確認する`);
+  assert.equal(heat.grid[0][9], 4, "月曜9時台が4回にならない。直し方: weekHeat の曜日の並び（月曜始まり）を確認する");
+  assert.equal(heat.grid[5].reduce((a, b) => a + b, 0), 0, "土曜に実行が入っている。直し方: 曜日の判定を確認する");
+  const jwt = read(buildSamples(NOW).find((s) => s.id === "jwt").input);
+  const span = jwt.blocks.find((b) => b.type === "span");
+  assert.ok(span && span.start < span.now && span.now < span.end, "JWT の有効期間バーがないか、いまが期間の外になっている。直し方: analyzers/jwt.js の span ブロックを確認する");
 });

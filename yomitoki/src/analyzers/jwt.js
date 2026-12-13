@@ -91,6 +91,14 @@ export const jwt = {
       if (hours > 24 * 30) notes.push({ tone: "neutral", text: `有効期間が約${Math.round(hours / 24)}日と長めです。アクセストークンなら短くするのが一般的です。` });
     }
 
+    blocks.push({ type: "parts", heading: "分解", parts: [
+      { text: h, label: "ヘッダー", tone: "key" }, { text: ".", sep: true },
+      { text: p, label: "ペイロード", tone: "string" }, { text: ".", sep: true },
+      { text: sig || "（空）", label: "署名", tone: sig ? "number" : "danger" },
+    ] });
+    if (typeof payload.iat === "number" && typeof payload.exp === "number" && payload.exp > payload.iat) {
+      blocks.push({ type: "span", heading: "有効期間", start: payload.iat * 1000, end: payload.exp * 1000, now: now.getTime(), startLabel: "発行 iat", endLabel: "期限 exp" });
+    }
     if (timeRows.length) blocks.push({ type: "table", heading: "時刻", columns: ["クレーム", "日本時間", "いまから"], rows: timeRows });
 
     const claimRows = Object.entries(payload)

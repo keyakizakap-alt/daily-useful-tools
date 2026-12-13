@@ -111,3 +111,19 @@ export function nextRuns(parsed, from, count = 5, offsetMinutes = 540) {
   }
   return out;
 }
+
+/**
+ * これから7日間の実行回数を「曜日×時」の表にする（日本時間の壁時計、月曜始まり）。
+ * 返り値: { grid: number[7][24], total }。grid[0] が月曜。
+ */
+export function weekHeat(parsed, from, offsetMinutes = 540) {
+  const grid = Array.from({ length: 7 }, () => new Array(24).fill(0));
+  const end = from.getTime() + 7 * 86400000;
+  const runs = nextRuns(parsed, from, 7 * 1440, offsetMinutes).filter((d) => d.getTime() <= end);
+  const off = offsetMinutes * 60000;
+  for (const d of runs) {
+    const w = new Date(d.getTime() + off);
+    grid[(w.getUTCDay() + 6) % 7][w.getUTCHours()]++;
+  }
+  return { grid, total: runs.length };
+}

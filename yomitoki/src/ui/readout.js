@@ -1,5 +1,7 @@
 import { confidenceLabel } from "../core/registry.js";
 import { codeView } from "./code.js";
+import { heatView, partsView, spanView } from "./figures.js";
+import { flapText, resetFlap } from "./flap.js";
 import { h, pad2 } from "./dom.js";
 import { regexTester } from "./regex-tester.js";
 import { copyText } from "./toast.js";
@@ -7,7 +9,14 @@ import { copyText } from "./toast.js";
 const TONE = { success: "ok", danger: "ng", neutral: "info" };
 
 function copyButton(text, what) {
-  return h("button", { type: "button", class: "btn-text", onclick: () => copyText(text, `${what}をコピーしました`) }, "コピー");
+  const btn = h("button", { type: "button", class: "btn-text copy" }, "コピー");
+  btn.addEventListener("click", async () => {
+    await copyText(text, `${what}をコピーしました`);
+    btn.textContent = "コピー済み";
+    btn.dataset.done = "true";
+    setTimeout(() => { btn.textContent = "コピー"; delete btn.dataset.done; }, 1400);
+  });
+  return btn;
 }
 
 function section(no, heading, body, copy) {
@@ -49,10 +58,11 @@ export function renderResult(root, { result, candidates, activeId, onPick, onAct
   root.replaceChildren();
   const head = h("header", { class: "verdict" },
     h("p", { class: "eyebrow", text: "判別" }),
-    h("h2", { class: "verdict__type", text: result.title }),
+    h("div", { class: "window" }, h("h2", { class: "verdict__type" })),
     h("p", { class: "verdict__sub", text: result.subtitle }),
     result.status ? h("p", { class: `verdict__status is-${TONE[result.status.tone] ?? "info"}` }, h("span", { class: "dot", "aria-hidden": "true" }), result.status.text) : null);
   root.append(head);
+  flapText(head.querySelector(".verdict__type"), result.title);
 
   if (candidates.length > 1) {
     root.append(h("nav", { class: "alts", "aria-label": "ほかの読み方" },
@@ -60,7 +70,9 @@ export function renderResult(root, { result, candidates, activeId, onPick, onAct
       h("div", { class: "alts__list", role: "tablist" }, candidates.map((c) => h("button", {
         type: "button", role: "tab", class: "alt", "aria-selected": String(c.analyzer.id === activeId),
         onclick: () => onPick(c.analyzer.id),
-      }, h("span", { class: "alt__name", text: c.analyzer.label }), h("span", { class: "alt__conf", text: confidenceLabel(c.score) }))))));
+      }, h("span", { class: "alt__name", text: c.analyzer.label }),
+        h("span", { class: "alt__meter", "aria-hidden": "true", style: `--s:${c.score}` }),
+        h("span", { class: "alt__conf", text: confidenceLabel(c.score) }))))));
   }
 
   if (result.metrics?.length) {
@@ -81,13 +93,17 @@ export function renderResult(root, { result, candidates, activeId, onPick, onAct
       : b.type === "kv" ? kvView(b)
         : b.type === "table" ? tableView(b)
           : b.type === "regex" ? regexTester(b)
-            : null;
+            : b.type === "parts" ? partsView(b)
+              : b.type === "heat" ? heatView(b)
+                : b.type === "span" ? spanView(b)
+                  : null;
     if (body) root.append(section(no++, b.heading, body, b.type === "code" && b.copy ? b.text : null));
   }
 }
 
 /** 入力が空のときの「読めるもの」の索引。行を押すと見本が入る。 */
 export function renderIndex(root, samples, onPick) {
+  resetFlap();
   root.replaceChildren(
     h("header", { class: "verdict verdict--empty" },
       h("p", { class: "eyebrow", text: "まだ何も貼られていません" }),

@@ -2,6 +2,8 @@ import { analyzeWith, detectAll } from "./core/registry.js";
 import { buildSamples } from "./core/samples.js";
 import { renderIntakeStatus } from "./ui/intake.js";
 import { renderIndex, renderResult } from "./ui/readout.js";
+import { initClock } from "./ui/clock.js";
+import { cyclePlaceholder } from "./ui/placeholder.js";
 import { initTheme } from "./ui/theme.js";
 
 const $ = (sel) => document.querySelector(sel);
@@ -12,6 +14,7 @@ const hygieneEl = $("#hygiene");
 
 let pinned = null; // 利用者が選んだ読み方。入力が変わったら外す
 let timer;
+let shownKey = ""; // 直前に表示した「読み方」。変わったときだけ立ち上がりの動きを付ける
 
 function setInput(value) {
   input.value = value;
@@ -20,16 +23,24 @@ function setInput(value) {
   input.focus();
 }
 
+function markFresh(key) {
+  if (key === shownKey) delete readout.dataset.fresh;
+  else readout.dataset.fresh = "true";
+  shownKey = key;
+}
+
 function run() {
   const value = input.value;
   renderIntakeStatus({ metricsEl, hygieneEl, input: value, onReplace: setInput });
   const candidates = detectAll(value);
   if (!candidates.length) {
+    markFresh("index");
     renderIndex(readout, buildSamples(), (s) => setInput(s.input));
     return;
   }
   const active = candidates.find((c) => c.analyzer.id === pinned) ?? candidates[0];
   const result = analyzeWith(active.analyzer, value, { now: new Date() });
+  markFresh(`${active.analyzer.id}:${result.title}:${result.subtitle}`);
   renderResult(readout, {
     result,
     candidates,
@@ -65,4 +76,6 @@ document.addEventListener("keydown", (e) => {
 });
 
 initTheme($("#theme"));
+initClock($("#clock"), setInput);
+cyclePlaceholder(input, buildSamples().map((s) => s.input.length > 60 ? `${s.input.slice(0, 58)}…` : s.input));
 run();

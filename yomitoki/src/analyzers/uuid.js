@@ -14,6 +14,19 @@ function parse(input) {
   return { hex, version: parseInt(hex[12], 16), variantBits: parseInt(hex[16], 16) };
 }
 
+function uuidParts(c, version) {
+  const timed = version === 1 || version === 6 || version === 7;
+  return [
+    { text: c.slice(0, 13), label: timed ? "時刻" : "乱数・値", tone: timed ? "number" : "literal" },
+    { text: "-", sep: true },
+    { text: c[14], label: "版", tone: "key" },
+    { text: c.slice(15, 18), label: timed && version !== 7 ? "時刻" : "乱数", tone: timed && version !== 7 ? "number" : "literal" },
+    { text: "-", sep: true },
+    { text: c[19], label: "種別", tone: "key" },
+    { text: c.slice(20), label: "乱数・ノード", tone: "literal" },
+  ];
+}
+
 export const uuid = {
   id: "uuid",
   label: "UUID",
@@ -40,7 +53,7 @@ export const uuid = {
       subtitle: nil ? "Nil UUID（すべて0）" : VERSION[u.version] ?? "不明なバージョン",
       status: { tone: variant === "RFC 9562" || nil ? "success" : "neutral", text: variant },
       notes: u.version === 1 ? [{ tone: "neutral", text: "v1 は生成した機器の MAC アドレスを含むことがあります。外に出す ID には v4 か v7 が向きます。" }] : [],
-      blocks: [{ type: "kv", heading: "読み解き", rows, mono: true, copy: true }],
+      blocks: [{ type: "parts", heading: "分解", parts: uuidParts(canonical, u.version) }, { type: "kv", heading: "読み解き", rows, mono: true, copy: true }],
     };
   },
 };
