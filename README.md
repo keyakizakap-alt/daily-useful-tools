@@ -9,10 +9,19 @@
 | そらならべ | `weather/` | 日本の天気を、ならべて見る |
 | くもみち | `gcp-cert/` | Google Cloud 認定 全冠ナビ（非公式） |
 | おくるまえに | `mail-check/` | 送信前のメール点検 |
+| きじつナビ | `kijitsu/` | 支払期日と営業日の計算 |
 
 ---
 
 # 収録ツール
+
+## きじつナビ — 支払期日と営業日の計算 (`kijitsu/`)
+
+締め日・支払サイト・土日祝・銀行の年末年始（12/31〜1/3）から支払期日と「受領日から何日目か」（フリーランス法の60日の目安）を出す。〇営業日後・期間内の営業日数・その年の祝日一覧も計算できる。通信ゼロ・依存なしの静的ページ。
+
+- 使い方: `kijitsu/index.html` をブラウザで開く。
+- テスト: `npm test`（計算エンジン）、`node kijitsu/tests/smoke.mjs`（Playwright で画面確認）。
+- 詳細: `kijitsu/docs/requirements.md`、`kijitsu/docs/architecture.md`。
 
 ## こいのかたち — 12タイプの恋愛観アプリ (`love-type/`)
 

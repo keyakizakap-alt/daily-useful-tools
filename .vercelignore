@@ -20,3 +20,9 @@
 # そらならべのサーバー通知: 鍵を作るスクリプト（開発用。配信しない）
 /scripts/push
 /tests
+
+# きじつナビ（開発用。配信しない）
+/kijitsu/docs
+/kijitsu/tests
+/kijitsu/feedback
+/kijitsu/PR_DESCRIPTION.md
