@@ -284,6 +284,41 @@ function init() {
   $("copy").addEventListener("click", copySummary);
   $("reset").addEventListener("click", reset);
   update();
+  setupApp();
+}
+
+// ---- スマホアプリ（PWA）としての動作 ----
+// オフラインで開けるよう Service Worker を登録し、対応ブラウザではインストールのボタンを出す。
+function setupApp() {
+  const standalone = window.matchMedia?.("(display-mode: standalone)").matches || navigator.standalone === true;
+  if (standalone) $("install-box").hidden = true; // すでにアプリとして開いている
+
+  if ("serviceWorker" in navigator && window.isSecureContext) {
+    navigator.serviceWorker.register("sw.js", { scope: "./" }).catch(() => {
+      /* 登録できなくても通常のWebページとして動く */
+    });
+  }
+
+  let deferred = null;
+  window.addEventListener("beforeinstallprompt", (ev) => {
+    ev.preventDefault();
+    deferred = ev;
+    $("install").hidden = false;
+  });
+  $("install").addEventListener("click", async () => {
+    if (!deferred) return;
+    deferred.prompt();
+    const choice = await deferred.userChoice.catch(() => null);
+    deferred = null;
+    $("install").hidden = true;
+    $("h-install").focus(); // 消えたボタンにフォーカスを残さない
+    if (choice?.outcome === "dismissed") announce("追加をやめました。あとからブラウザのメニューでも追加できます。");
+  });
+  window.addEventListener("appinstalled", () => {
+    if ($("install-box").contains(document.activeElement)) $("title").focus();
+    $("install-box").hidden = true;
+    announce("ホーム画面に追加しました。");
+  });
 }
 
 init();

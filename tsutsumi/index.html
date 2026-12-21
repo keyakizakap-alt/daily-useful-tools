@@ -2,12 +2,20 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>つつみかた — ご祝儀・香典・お年玉の早見ナビ</title>
 <meta name="description" content="結婚祝い・出産祝い・香典・法要・お年玉・お見舞いの金額の目安、のし袋と水引、表書き、お札の入れ方、中袋の大字（金参萬圓也）を一画面で確認できます。通信・保存なし。">
 <meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#a3243b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="つつみかた">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="stylesheet" href="src/styles.css">
 <script type="module" src="src/app.js"></script>
 </head>
@@ -94,10 +102,20 @@
     <p id="copy-status" class="copy-status" role="status"></p>
   </div>
 
+  <section class="install" id="install-box" aria-labelledby="h-install">
+    <h2 id="h-install" tabindex="-1">スマホのアプリとして使う</h2>
+    <p>ホーム画面に追加すると、アプリのようにすぐ開けて、電波のない式場や斎場でも使えます。</p>
+    <button type="button" id="install" class="primary" hidden>ホーム画面に追加する</button>
+    <ul class="install-steps" id="install-steps">
+      <li><strong>iPhone・iPad</strong>: Safari で開き、共有ボタン →「ホーム画面に追加」</li>
+      <li><strong>Android</strong>: Chrome で開き、メニュー（︙）→「ホーム画面に追加」または「アプリをインストール」</li>
+    </ul>
+  </section>
+
   <footer class="foot">
     <p>金額は一般的に紹介されることの多い目安です。地域・家・宗派の慣習があれば、そちらを優先してください。</p>
-    <p>入力した内容は送信も保存もされません。すべてこの画面の中だけで計算しています。</p>
-    <p><a href="../">daily-useful-tools のトップへ</a></p>
+    <p>入力した内容は送信も保存もされません。すべてこの画面の中だけで計算しています。オフラインで開けるよう、アプリ本体のファイルだけを端末に保存します。</p>
+    <p><a href="privacy/">プライバシーポリシー</a> ・ <a href="../">daily-useful-tools のトップへ</a></p>
   </footer>
 </main>
 <p id="live" class="visually-hidden" role="status" aria-live="polite"></p>

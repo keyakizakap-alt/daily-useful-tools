@@ -1,4 +1,6 @@
-# つつみかた — ご祝儀・香典・お年玉の早見ナビ（新規アプリ `tsutsumi/`）
+# つつみかた — ご祝儀・香典・お年玉の早見ナビ（新規アプリ `tsutsumi/`・スマホアプリ対応）
+
+> **追記（スマホアプリ化）**: PWA として、ホーム画面に追加でき、オフラインでも動くようにした。ストア申請に必要なプライバシーポリシー（`/tsutsumi/privacy/`）も作った。Google Play と App Store への配布手順、ストア掲載文の案、利用者が判断する事項は `tsutsumi/docs/store-release.md` にまとめた。本番デプロイとストア申請はまだ行っていない。
 
 ## アイデアの概要と解決する課題
 
@@ -85,10 +87,28 @@
 
 自分の確認で見つけて直したもの: 中袋の縦書きプレビューで文字が重なっていた。縦書き用の字形情報がないフォントで起きるため、1文字ずつ縦に並べる方式に変えた。
 
+## スマホアプリ化（PWA）
+
+- 追加したもの:
+  - `manifest.webmanifest`
+  - `icons/`（192px、512px、maskable、apple-touch-icon。生成スクリプトは `tools/make_icons.py`）
+  - `sw.js`（ネットワーク優先。オフライン時は保存しておいたアプリ本体を使う）
+  - インストール案内（Android ではボタン、iPhone では手順を表示）
+  - iPhone の切り欠きへの対応（safe-area）
+  - `privacy/index.html`
+- 配信設定: `vercel.json` で `sw.js` と manifest をキャッシュさせないようにした。`tools/` は配信しない。
+- レビュー: 独立したレビュー担当の指摘8件のうち、5件を直した。
+  - 主な修正は、本番の `cleanUrls` でリダイレクトされる `.html` の URL を、Service Worker が保存していた問題。オフラインで開けなくなるため、`.html` なしの URL に変えた。
+  - 詳細は `tsutsumi/feedback/review_report.md` の追記にある。
+- ローカルで確認したこと（Chromium）:
+  - インストールの条件を満たさない理由（installability errors）は0件だった。
+  - オフラインで次の5つが開けた: トップページ、判定、プライバシーポリシー、クエリ付きの URL、存在しないパス。
+  - コンソールエラーは0件だった。
+
 ## 検証
 
 - ローカル検証済み:
-  - `npm test`（ルート）は 39件すべて合格し、終了コード0。
+  - `npm test`（ルート）は 44件すべて合格し、終了コード0（スマホアプリ化の後）。
   - `npm run lint:specs` は「問題なし」。
   - `cd tsutsumi && npm run lint` は終了コード0。
   - `npm audit --omit=dev` は `found 0 vulnerabilities`。
