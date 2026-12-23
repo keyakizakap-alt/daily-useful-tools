@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>つつみかた — ご祝儀・香典・お年玉の早見ナビ</title>
+<meta name="description" content="結婚祝い・出産祝い・香典・法要・お年玉・お見舞いの金額の目安、のし袋と水引、表書き、お札の入れ方、中袋の大字（金参萬圓也）を一画面で確認できます。通信・保存なし。">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#a3243b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="つつみかた">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="src/styles.css">
+<script type="module" src="src/app.js"></script>
+</head>
+<body>
+<main class="wrap">
+  <header class="masthead">
+    <p class="eyebrow">お金を包むときの早見ナビ</p>
+    <h1 id="title" tabindex="-1">つつみかた</h1>
+    <p class="lead">場面と相手を選ぶだけで、金額の目安・袋・表書き・お札の入れ方がわかります。</p>
+  </header>
+
+  <section class="step" aria-labelledby="h-scene">
+    <h2 id="h-scene"><span class="num">1</span>どんな場面ですか</h2>
+    <div id="scenes" class="scene-grid" role="group" aria-labelledby="h-scene"></div>
+  </section>
+
+  <section class="step" id="step-target" hidden aria-labelledby="h-target">
+    <h2 id="h-target"><span class="num">2</span><span id="h-target-text">相手との関係は</span></h2>
+    <div id="targets" class="chips" role="group" aria-labelledby="h-target"></div>
+  </section>
+
+  <section class="step" id="step-age" hidden aria-labelledby="h-age">
+    <h2 id="h-age"><span class="num">3</span>あなたの年代は</h2>
+    <div id="ages" class="chips" role="group" aria-labelledby="h-age"></div>
+  </section>
+
+  <section class="step" id="step-religion" hidden aria-labelledby="h-religion">
+    <h2 id="h-religion"><span class="num" id="religion-num">4</span>宗教・宗派は</h2>
+    <p class="help">先方の宗教がわからなければ「わからない」を選んでください。</p>
+    <div id="religions" class="chips" role="group" aria-labelledby="h-religion"></div>
+  </section>
+
+  <section id="result" class="result" aria-labelledby="h-result" hidden>
+    <h2 id="h-result" class="visually-hidden">結果</h2>
+    <div class="result-head">
+      <p class="result-context" id="r-context"></p>
+      <p class="amount-label">金額の目安</p>
+      <p class="amount"><span id="r-amount"></span></p>
+      <p class="amount-range" id="r-range"></p>
+    </div>
+
+    <div class="result-body">
+      <figure class="envelope-figure">
+        <svg id="r-envelope" viewBox="0 0 160 240" role="img" aria-labelledby="r-envelope-title"><title id="r-envelope-title">袋のイメージ</title></svg>
+        <figcaption>袋のイメージ（実物の柄は店頭で選んでください）</figcaption>
+      </figure>
+      <dl class="facts" id="r-facts"></dl>
+    </div>
+
+    <section class="sub" id="r-naming-wrap" aria-labelledby="h-naming">
+      <h3 id="h-naming">名前の書き方</h3>
+      <ul id="r-naming"></ul>
+    </section>
+    <section class="sub" aria-labelledby="h-notes">
+      <h3 id="h-notes">気をつけること</h3>
+      <ul id="r-notes"></ul>
+    </section>
+  </section>
+
+  <section class="step check" id="step-check" hidden aria-labelledby="h-check">
+    <h2 id="h-check">包む金額をチェック</h2>
+    <p class="help">金額を入れると、避けたほうがよいとされる点と、中袋に書く漢数字（大字）を表示します。4・9や偶数は、金額の先頭の数字（3万円なら「3」）で判定します。</p>
+    <div class="check-row">
+      <label for="amount-input" class="visually-hidden">包む金額（円）</label>
+      <input id="amount-input" type="text" inputmode="numeric" autocomplete="off" maxlength="14" placeholder="例: 30000">
+      <span class="yen">円</span>
+      <button type="button" id="use-suggested" class="ghost">目安の金額を入れる</button>
+    </div>
+    <div id="check-out" class="check-out"></div>
+    <div class="nakabukuro" id="nakabukuro" hidden>
+      <div class="naka-card" aria-hidden="true"><span id="naka-vertical"></span></div>
+      <div class="naka-text">
+        <p class="naka-label">中袋の表（縦書き）</p>
+        <p class="naka-daiji" id="naka-daiji"></p>
+        <p class="naka-label">横書きの中袋なら</p>
+        <p id="naka-yoko"></p>
+      </div>
+    </div>
+  </section>
+
+  <div class="actions" id="actions" hidden>
+    <button type="button" id="copy" class="primary">結果をコピー</button>
+    <button type="button" id="reset" class="ghost">最初からやり直す</button>
+    <p id="copy-status" class="copy-status" role="status"></p>
+  </div>
+
+  <section class="install" id="install-box" aria-labelledby="h-install">
+    <h2 id="h-install" tabindex="-1">スマホのアプリとして使う</h2>
+    <p>ホーム画面に追加すると、アプリのようにすぐ開けて、電波のない式場や斎場でも使えます。</p>
+    <button type="button" id="install" class="primary" hidden>ホーム画面に追加する</button>
+    <ul class="install-steps" id="install-steps">
+      <li><strong>iPhone・iPad</strong>: Safari で開き、共有ボタン →「ホーム画面に追加」</li>
+      <li><strong>Android</strong>: Chrome で開き、メニュー（︙）→「ホーム画面に追加」または「アプリをインストール」</li>
+    </ul>
+  </section>
+
+  <footer class="foot">
+    <p>金額は一般的に紹介されることの多い目安です。地域・家・宗派の慣習があれば、そちらを優先してください。</p>
+    <p>入力した内容は送信も保存もされません。すべてこの画面の中だけで計算しています。オフラインで開けるよう、アプリ本体のファイルだけを端末に保存します。</p>
+    <p><a href="privacy/">プライバシーポリシー</a> ・ <a href="../">daily-useful-tools のトップへ</a></p>
+  </footer>
+</main>
+<p id="live" class="visually-hidden" role="status" aria-live="polite"></p>
+<noscript><p class="noscript">このツールを使うには JavaScript を有効にしてください。</p></noscript>
+</body>
+</html>

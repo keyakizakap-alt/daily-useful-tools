@@ -1,0 +1,16 @@
+{
+  "name": "tsutsumi",
+  "version": "1.0.0",
+  "private": true,
+  "description": "つつみかた — ご祝儀・香典・お年玉の金額と包み方を一画面で決める静的ツール",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "lint": "node --check src/engine.js && node --check src/app.js",
+    "audit": "npm audit --omit=dev"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
