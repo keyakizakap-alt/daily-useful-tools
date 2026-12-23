@@ -4,82 +4,111 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; base-uri 'none'; form-action 'none'">
-<title>daily-useful-tools — 毎日の小さな道具箱</title>
-<meta name="description" content="恋愛観の診断、全国の天気の比較、Google Cloud 認定の学習、送信前のメール点検。ブラウザだけで動く小さなアプリ集です。">
+<title>毎日の小さな道具箱｜daily-useful-tools</title>
+<meta name="description" content="天気の比較、送信前のメール点検、恋愛観の診断、資格の学習、生成AIの解説。使う場面から選べる、ブラウザだけで動く7つの小さなアプリです。">
 <meta name="color-scheme" content="light dark">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
+/*
+ * 用途: 使う場面から道具を選ぶ目録。
+ * モチーフ: 巻尺。黄色い帯と目盛りをページの上端に通す。
+ * 書体: Zen Kaku Gothic New の1系統。各アプリの本文と同じ書体で、強弱は太さと大小だけで付ける。
+ */
 :root {
-  --font: "Inter", "Zen Kaku Gothic New", -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", Meiryo, sans-serif;
-  --bg: #f4f6fa; --surface: #ffffff; --border: #dfe4ec; --border-strong: #c7d0dd;
-  --text: #151c28; --text-2: #4a5568; --text-3: #7c8798;
-  --shadow: 0 1px 2px rgba(20,32,52,.06), 0 4px 14px rgba(20,32,52,.06);
-  --shadow-hover: 0 2px 6px rgba(20,32,52,.08), 0 14px 32px rgba(20,32,52,.12);
+  --font: "Zen Kaku Gothic New", "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, sans-serif;
+  --paper: #ffffff; --ink: #1a1a17; --ink-2: #55554d; --line: #d4d4cb;
+  --tape: #f6c915; --tape-ink: #1a1a17; --mark: #fff3b8;
+  --edge: clamp(20px, 6vw, 88px);
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #0c1018; --surface: #141b26; --border: #252f3e; --border-strong: #364354;
-    --text: #e8edf5; --text-2: #aab6c8; --text-3: #7a8798;
-    --shadow: 0 1px 2px rgba(0,0,0,.4); --shadow-hover: 0 4px 18px rgba(0,0,0,.5);
+    --paper: #171714; --ink: #f1f0e8; --ink-2: #b5b4a8; --line: #3b3b34;
+    --tape: #e0b50c; --mark: #35300f;
   }
 }
 * { box-sizing: border-box; }
-body {
-  margin: 0; min-height: 100vh; font-family: var(--font); color: var(--text); background: var(--bg);
-  line-height: 1.7; font-feature-settings: "palt" 1;
+body { margin: 0; font-family: var(--font); color: var(--ink); background: var(--paper); line-height: 1.75; }
+h1, h2, .when { word-break: auto-phrase; text-wrap: balance; }
+p { word-break: auto-phrase; text-wrap: pretty; }
+
+.tape {
+  height: 76px; color: var(--tape-ink); background-color: var(--tape);
+  /* 長い目盛りは100pxごと、短い目盛りは10pxごと */
+  background-image:
+    repeating-linear-gradient(90deg, currentColor 0 2px, transparent 2px 100px),
+    repeating-linear-gradient(90deg, currentColor 0 1px, transparent 1px 10px);
+  background-size: 100% 34px, 100% 14px;
+  background-position: var(--edge) 100%, var(--edge) 100%;
+  background-repeat: no-repeat;
 }
-.wrap { max-width: 960px; margin: 0 auto; padding: 56px 20px 64px; }
-@media (max-width: 560px) { .wrap { padding: 36px 16px 48px; } }
-header h1 { margin: 0 0 6px; font-size: clamp(24px, 4vw, 34px); letter-spacing: .01em; line-height: 1.3; }
-header p { margin: 0; color: var(--text-2); }
-.eyebrow { font-size: 12px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--text-3); margin-bottom: 8px; }
-.apps { list-style: none; margin: 32px 0 0; padding: 0; display: grid; gap: 14px; grid-template-columns: 1fr; }
-@media (min-width: 640px) { .apps { grid-template-columns: repeat(2, 1fr); } }
-.app {
-  position: relative; display: flex; flex-direction: column; gap: 8px; height: 100%;
-  padding: 20px 20px 18px 24px; border-radius: 16px; text-decoration: none; color: var(--text);
-  background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow); overflow: hidden;
-  transition: box-shadow .15s, transform .15s, border-color .15s;
+
+.intro { padding: clamp(40px, 7vw, 88px) var(--edge) clamp(36px, 5vw, 64px); }
+h1 { margin: 0; font-size: clamp(40px, 8.4vw, 112px); font-weight: 900; line-height: 1.12; letter-spacing: -.02em; }
+.intro p { margin: 24px 0 0; max-width: 34em; color: var(--ink-2); font-size: 16px; }
+
+.tools { list-style: none; margin: 0; padding: 0 var(--edge); }
+.tools li { border-top: 2px solid var(--ink); }
+.tools li + li { border-top: 1px solid var(--line); }
+.tool {
+  display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: clamp(24px, 4vw, 64px);
+  padding: 28px 0 30px; color: inherit; text-decoration: none;
 }
-.app::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--c); }
-.app:hover { box-shadow: var(--shadow-hover); transform: translateY(-2px); border-color: var(--border-strong); }
-.app:focus-visible { outline: 2px solid var(--c); outline-offset: 3px; }
-.app .name { font-size: 20px; font-weight: 700; line-height: 1.3; }
-.app .sub { font-size: 13px; color: var(--text-3); font-weight: 500; }
-.app .desc { margin: 0; font-size: 14px; color: var(--text-2); }
-.app .path { margin-top: auto; font-size: 12px; color: var(--text-3); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
-footer { margin-top: 40px; font-size: 12.5px; color: var(--text-3); }
-@media (prefers-reduced-motion: reduce) { .app { transition: none; } .app:hover { transform: none; } }
+.when { font-size: clamp(22px, 2.7vw, 36px); font-weight: 700; line-height: 1.35; }
+.tool h2 { margin: 0; font-size: 20px; font-weight: 700; line-height: 1.5; }
+.tool h2 span { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; text-decoration-color: var(--tape); }
+.tool p { margin: 8px 0 0; max-width: 40em; font-size: 15px; color: var(--ink-2); }
+.tool:hover, .tool:focus-visible { background: linear-gradient(var(--mark), var(--mark)) no-repeat; box-shadow: calc(-1 * var(--edge)) 0 var(--mark), var(--edge) 0 var(--mark); }
+.tool:focus-visible { outline: 3px solid var(--ink); outline-offset: -3px; }
+
+footer { margin-top: clamp(40px, 6vw, 72px); padding: 24px var(--edge) 48px; border-top: 2px solid var(--ink); font-size: 14px; color: var(--ink-2); }
+footer p { margin: 0; max-width: 46em; }
+
+@media (max-width: 720px) {
+  .tape { height: 56px; }
+  .tool { grid-template-columns: 1fr; row-gap: 10px; padding: 22px 0 24px; }
+}
 </style>
 </head>
 <body>
-<main class="wrap">
-  <header>
-    <div class="eyebrow">daily-useful-tools</div>
+<div class="tape" aria-hidden="true"></div>
+<main>
+  <header class="intro">
     <h1>毎日の、小さな道具箱。</h1>
-    <p>どれもブラウザだけで動きます。インストールや登録は不要です。</p>
+    <p>使う場面から選んでください。どれもブラウザだけで動き、インストールや登録は要りません。</p>
   </header>
-  <ul class="apps">
-    <li><a class="app" href="love-type/" style="--c:#d9577a">
-      <span class="sub">12タイプの恋愛観アプリ</span><span class="name">こいのかたち</span>
-      <p class="desc">15問に答えるだけで、自分の恋愛観に近い12キャラクターのひとつがわかる。優劣のない診断。</p>
-      <span class="path">/love-type/</span></a></li>
-    <li><a class="app" href="weather/" style="--c:#2f7fd6">
-      <span class="sub">日本の天気を、ならべて見る</span><span class="name">そらならべ</span>
-      <p class="desc">全国56地点＋任意の地点の天気・警報・2週間予報を、ひとつの画面で比べられる。</p>
-      <span class="path">/weather/</span></a></li>
-    <li><a class="app" href="gcp-cert/" style="--c:#6a5cf0">
-      <span class="sub">Google Cloud 認定 全冠ナビ（非公式）</span><span class="name">くもみち</span>
-      <p class="desc">現行15資格の出題範囲・学習ノート・演習・模擬試験・学習計画で、全冠取得を支援する。</p>
-      <span class="path">/gcp-cert/</span></a></li>
-    <li><a class="app" href="mail-check/" style="--c:#1e9e6a">
-      <span class="sub">送信前のメール点検</span><span class="name">おくるまえに</span>
-      <p class="desc">敬語・体裁・言い方の圧・機密情報の書き込みを、送信前にブラウザ内だけで点検する。</p>
-      <span class="path">/mail-check/</span></a></li>
+  <ul class="tools">
+    <li><a class="tool" href="weather/">
+      <span class="when">出かける前に、空を見くらべる</span>
+      <div><h2><span>そらならべ</span></h2>
+      <p>全国56地点と好きな地点の天気・警報・2週間予報を、ひとつの画面に並べて比べる。</p></div></a></li>
+    <li><a class="tool" href="mail-check/">
+      <span class="when">メールを送る前に、読み返す</span>
+      <div><h2><span>おくるまえに</span></h2>
+      <p>敬語、体裁、言い方の圧、機密情報の書き込みを点検する。文面はブラウザの外へ送らない。</p></div></a></li>
+    <li><a class="tool" href="love-type/">
+      <span class="when">ひと息ついて、自分を知る</span>
+      <div><h2><span>こいのかたち</span></h2>
+      <p>15問に答えると、恋愛観の近い12キャラクターのひとつがわかる。タイプに優劣はない。</p></div></a></li>
+    <li><a class="tool" href="model-atlas/">
+      <span class="when">生成AIの中身を、図でたどる</span>
+      <div><h2><span>Model Atlas</span></h2>
+      <p>GPTとClaudeの4モデルを同じ依頼で読み比べ、ルールベースからTransformerまでを動く図で学ぶ。</p></div></a></li>
+    <li><a class="tool" href="astra-63/">
+      <span class="when">新しいモデルの得意と費用を知る</span>
+      <div><h2><span>Astra Guide</span></h2>
+      <p>GPT-6.3 Astraを、映像と音・Web制作・データ分析の模擬体験と、4モデルの用途別比較で紹介する。</p></div></a></li>
+    <li><a class="tool" href="gcp-cert/">
+      <span class="when">Google Cloud認定を目指す</span>
+      <div><h2><span>くもみち</span></h2>
+      <p>現行15資格の出題範囲、学習ノート、演習、模擬試験、学習計画をまとめた非公式の学習帳。</p></div></a></li>
+    <li><a class="tool" href="capm-kouro/">
+      <span class="when">CAPMを短い日数で一巡する</span>
+      <div><h2><span>用語航路</span></h2>
+      <p>3・7・14日の計画に沿って、4領域のケース問題144問を解き、間違えた用語に戻る。</p></div></a></li>
   </ul>
-  <footer>各アプリは独立したフォルダにあり、データはそれぞれのブラウザ内にだけ保存されます。</footer>
 </main>
+<footer><p>設定や学習の記録は、お使いのブラウザの中に保存されます。</p></footer>
 </body>
 </html>
