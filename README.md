@@ -12,6 +12,7 @@
 | 用語航路 | `capm-kouro/` | CAPM を短い日数で一巡するケース問題と用語帳（非公式） |
 | Model Atlas | `model-atlas/` | 生成AIの内部構造を動く図で学ぶ |
 | Astra Guide | `astra-63/` | GPT-6.3 Astra の体験デモと用途別比較（非公式） |
+| つつみかた | `tsutsumi/` | ご祝儀・香典・お年玉の金額と包み方の早見ナビ |
 
 ---
 
@@ -372,3 +373,14 @@ CLI の場合は `vercel --cwd mail-check`（初回にプロジェクトをリ�
 |---|---|
 | `mail-check/vercel.json` | おくるまえに専用の設定。`ignoreCommand` で `mail-check/` に変更がないコミットはビルドしない |
 | `mail-check/.vercelignore` | 配信対象から `docs/` `feedback/` `tests/` `package*.json` を除外（画面に必要な4ファイルだけを配信する） |
+
+## つつみかた — ご祝儀・香典・お年玉の早見ナビ (`tsutsumi/`)
+
+結婚祝い・出産祝い・香典・法要・お年玉・お見舞いの6場面について、相手との関係と自分の年代（お年玉は子どもの年齢）、
+香典・法要では宗教を選ぶと、金額の目安・のし袋と水引・表書き・墨の濃さ・お札の入れ方を表示する。
+包む金額を入れると、忌み数（4・9）や偶数などの注意点と、中袋に書く大字（例: 金参萬圓也）を返す。
+
+- `tsutsumi/index.html` を開くだけで動く（ビルド不要。通信・保存なし）。
+- 判定ロジックは `tsutsumi/src/engine.js`、テストは `tsutsumi/tests/`（ルートの `npm test` に含まれる）。
+- 要件・設計は `tsutsumi/docs/`、レビュー結果は `tsutsumi/feedback/review_report.md`。
+- 相場は一般的に紹介されることの多い目安で、出典は未確認。地域・家・宗派の慣習を優先するよう画面に明記している。
