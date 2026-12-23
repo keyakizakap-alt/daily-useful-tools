@@ -176,7 +176,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .seg { display: inline-flex; background: var(--surface-sunk); border: 1px solid var(--border); border-radius: 10px; padding: 2px; }
 .seg button {
   border: 0; background: transparent; padding: 6px 12px; border-radius: 8px;
-  font-size: 12.5px; font-weight: 600; color: var(--text-3);
+  font-size: 12.5px; font-weight: 600; color: var(--text-3); white-space: nowrap;
 }
 .seg button[aria-pressed="true"] { background: var(--surface); color: var(--text); box-shadow: var(--shadow-sm); }
 
@@ -403,6 +403,8 @@ table.compare .cond svg { width: 22px; height: 22px; flex: none; }
   padding: 6px 16px; font-size: 11.5px; font-weight: 700; letter-spacing: .02em;
   border-bottom: 1px solid var(--border);
 }
+/* カード右上の ★ と文字が重ならないようにする */
+.card .alert-strip { padding-right: 38px; word-break: keep-all; }
 .alert-strip.sev-1 { background: #fff5e0; color: #8a6012; border-bottom-color: #f0d9a4; }
 .alert-strip.sev-2 { background: #ffe9e0; color: #9c3a16; border-bottom-color: #f0bda8; }
 .alert-strip.sev-3 { background: #7a1533; color: #fff; border-bottom-color: #7a1533; }
@@ -1098,10 +1100,11 @@ button.rv-place .rv-place-name { flex-shrink: 0; max-width: 6em; }
   .header-inner { flex-wrap: nowrap; gap: 10px; padding-block: 8px; }
   .brand-mark { width: 32px; height: 32px; border-radius: 9px; }
   .brand-mark svg { width: 20px; height: 20px; }
-  .brand-name { font-size: 15px; }
-  .brand-sub { font-size: 11px; }
+  .brand-name { font-size: 15px; white-space: nowrap; }
+  .brand-sub { display: block; font-size: 11px; white-space: nowrap; }
   .header-actions { flex-wrap: nowrap; gap: 6px; }
   .header-actions .btn { padding: 7px; }
+  .header-actions .seg button { padding: 6px 9px; }
   .btn-label { display: none; }
   .updated { display: none; }
   .sheet-head { flex-wrap: wrap; padding: 15px 16px; }

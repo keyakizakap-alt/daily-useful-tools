@@ -95,7 +95,6 @@ nav,
 .brand,
 .row,
 .controls,
-footer a { flex: none; }
 footer {
   display: flex;
   align-items: center;
