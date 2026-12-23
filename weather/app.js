@@ -750,14 +750,14 @@ function umbrellaAdvice(day) {
 
 /** 体感の最高・最低を優先して服装を決める */
 const CLOTHES = [
-  { min: 30, emoji: "🥵", title: "半袖・通気性のよい服",   detail: "麻やドライ素材など風を通すものを。日差し対策と水分補給を忘れずに。" },
-  { min: 25, emoji: "😎", title: "半袖シャツ",             detail: "屋内の冷房が強い場所に行くなら薄手の羽織りものを1枚。" },
-  { min: 20, emoji: "🙂", title: "長袖シャツ・薄手のニット", detail: "動くと汗ばむ陽気。重ね着で調節できる服装が快適です。" },
-  { min: 16, emoji: "🧥", title: "薄手のジャケット・カーディガン", detail: "朝晩はひんやりします。羽織りものを1枚足すとちょうどよい体感です。" },
-  { min: 12, emoji: "🧥", title: "ジャケット・厚手のニット", detail: "風があると体感はさらに下がります。首元を覆えるものがあると安心。" },
-  { min: 8,  emoji: "🧣", title: "コート・セーター",         detail: "本格的な冬支度。手袋やマフラーがあると快適に過ごせます。" },
-  { min: 3,  emoji: "🧣", title: "厚手のコート・マフラー",   detail: "冷え込みます。インナーダウンやヒートテックなどの重ね着を。" },
-  { min: -99, emoji: "❄️", title: "ダウン・手袋・マフラー",  detail: "厳しい寒さ。耳や指先まで覆える防寒と、滑りにくい靴を。" }
+  { min: 30, title: "半袖・通気性のよい服",   detail: "麻やドライ素材など風を通すものを。日差し対策と水分補給を忘れずに。" },
+  { min: 25, title: "半袖シャツ",             detail: "屋内の冷房が強い場所に行くなら薄手の羽織りものを1枚。" },
+  { min: 20, title: "長袖シャツ・薄手のニット", detail: "動くと汗ばむ陽気。重ね着で調節できる服装が快適です。" },
+  { min: 16, title: "薄手のジャケット・カーディガン", detail: "朝晩はひんやりします。羽織りものを1枚足すとちょうどよい体感です。" },
+  { min: 12, title: "ジャケット・厚手のニット", detail: "風があると体感はさらに下がります。首元を覆えるものがあると安心。" },
+  { min: 8, title: "コート・セーター",         detail: "本格的な冬支度。手袋やマフラーがあると快適に過ごせます。" },
+  { min: 3, title: "厚手のコート・マフラー",   detail: "冷え込みます。インナーダウンや発熱素材の肌着などの重ね着を。" },
+  { min: -99, title: "ダウン・手袋・マフラー",  detail: "厳しい寒さ。耳や指先まで覆える防寒と、滑りにくい靴を。" }
 ];
 
 function clothingAdvice(day, now) {
@@ -774,7 +774,7 @@ function clothingAdvice(day, now) {
   if (typeof day.uv === "number" && day.uv >= 6) tips.push("紫外線が強めです。帽子や日焼け止めを。");
   if (typeof day.pop === "number" && day.pop >= 50) tips.push("濡れても乾きやすい素材や、防水の靴が役立ちます。");
   if (now && typeof now.humidity === "number" && now.humidity >= 80 && hi >= 25) tips.push("湿度が高く蒸し暑く感じられます。");
-  return { emoji: base.emoji, title: base.title, detail: base.detail, tips: tips, hi: hi, lo: lo };
+  return { title: base.title, detail: base.detail, tips: tips, hi: hi, lo: lo };
 }
 
 /* ============================================================
@@ -877,11 +877,11 @@ function dryIndex(day, hours) {
 /** その日の生活指数をまとめて返す */
 function lifeIndices(day, hours) {
   return [
-    { key: "laundry", cap: "洗濯",   emoji: "👕", data: laundryIndex(day, hours) },
-    { key: "uv",      cap: "紫外線", emoji: "🧴", data: uvIndex(day) },
-    { key: "heat",    cap: "熱中症", emoji: "🥵", data: heatIndex(day, hours) },
-    { key: "dry",     cap: "乾燥",   emoji: "💧", data: dryIndex(day, hours) },
-    { key: "star",    cap: "星空",   emoji: "✨", data: starIndex(day, hours) }
+    { key: "laundry", cap: "洗濯", data: laundryIndex(day, hours) },
+    { key: "uv",      cap: "紫外線", data: uvIndex(day) },
+    { key: "heat",    cap: "熱中症", data: heatIndex(day, hours) },
+    { key: "dry",     cap: "乾燥", data: dryIndex(day, hours) },
+    { key: "star",    cap: "星空", data: starIndex(day, hours) }
   ].filter(x => x.data);
 }
 
@@ -1070,7 +1070,7 @@ function adviceRow(d) {
   if (!u && !w) return "";
   return '<div class="advice-row">'
     + (u ? '<span class="umb ' + u.level + '">' + UMBRELLA_ICON + esc(u.label) + '</span>' : "")
-    + (w ? '<span class="wear">' + esc(w.emoji + " " + w.title) + '</span>' : "")
+    + (w ? '<span class="wear">' + esc(w.title) + '</span>' : "")
     + '</div>';
 }
 
@@ -1584,7 +1584,7 @@ function renderDayDetail(city, d, index) {
     +   stat("UV指数", (day.uv == null ? "—" : Number(day.uv).toFixed(1)))
     +   stat("日の出", fmtClock(day.sunrise))
     +   stat("日の入", fmtClock(day.sunset))
-    +   stat("服装", cl ? cl.emoji + " " + cl.title : "—")
+    +   stat("服装", cl ? cl.title : "—")
     +   stat("傘", um ? um.label : "—")
     + '</dl>'
     + '<div class="dd-cap" style="margin-top:14px">3時間ごとの予報</div>'
@@ -1641,7 +1641,7 @@ function weatherSections(city, d) {
       : "気象庁の発表情報を取得できなかったため、<strong>予報値から自動判定したアプリ独自の目安</strong>を表示しています。"
         + "気象庁が発表する警報・注意報とは基準も内容も異なります。防災上の判断は必ず気象庁の公式情報をご確認ください。")
     + '</div></div></div>';
-  out.push({ key: "alerts", title: "気象警報・注意報", emoji: "⚠️", tone: sev ? SEVERITY_STYLE[sev].cls : "",
+  out.push({ key: "alerts", title: "気象警報・注意報", tone: sev ? SEVERITY_STYLE[sev].cls : "",
     summary: sev ? uniqueAlertNames(al).join("・") : "発表中のものはありません", html: ah });
 
   // --- 今日のおすすめ（服装・傘）---
@@ -1649,14 +1649,14 @@ function weatherSections(city, d) {
   let advh = '<div class="advice-cards">';
   if (cl) {
     advh += '<div class="advice-card"><div class="cap">服装</div>'
-      + '<div class="main"><span class="emoji">' + cl.emoji + '</span><span class="title">' + esc(cl.title) + '</span></div>'
+      + '<div class="main"><span class="title">' + esc(cl.title) + '</span></div>'
       + '<div class="detail">' + esc(cl.detail) + '</div>'
       + (cl.tips.length ? '<ul>' + cl.tips.map(x => '<li>' + esc(x) + '</li>').join("") + '</ul>' : "")
       + '<div class="alert-note">体感温度の最高 ' + fmtTemp(cl.hi) + '° / 最低 ' + fmtTemp(cl.lo) + '° をもとにした目安です。</div></div>';
   }
   if (um) {
     advh += '<div class="advice-card"><div class="cap">傘</div>'
-      + '<div class="main"><span class="emoji">' + (um.level === "no" ? "🌤️" : um.level === "maybe" ? "🌂" : "☂️") + '</span>'
+      + '<div class="main">'
       + '<span class="title umb ' + um.level + '">' + esc(um.label) + '</span></div>'
       + '<div class="detail">' + esc(um.note) + '</div>'
       + '<div class="alert-note">本日の降水確率 ' + fmtNum(t.pop, "%") + ' / 予想降水量 '
@@ -1664,25 +1664,25 @@ function weatherSections(city, d) {
   }
   advh += '</div>';
   if (um || cl) {
-    out.push({ key: "advice", title: "今日のおすすめ（服装・傘）", emoji: cl ? cl.emoji : "☂️",
+    out.push({ key: "advice", title: "今日のおすすめ（服装・傘）",
       summary: [cl ? cl.title : "", um ? um.label : ""].filter(Boolean).join(" ／ "), html: advh });
   }
 
   // --- 生活指数 ---
   const idx = lifeIndices(t, d.hours);
   if (idx.length) {
-    out.push({ key: "index", title: "生活指数", emoji: "👕",
+    out.push({ key: "index", title: "生活指数",
       summary: idx.slice(0, 3).map(x => x.cap + " " + x.data.title).join("・"),
       html: '<div class="idx-grid">' + idx.map(x =>
           '<div class="idx-card lv-' + x.data.level + '">'
-          + '<div class="idx-top"><span class="idx-emoji">' + x.emoji + '</span><span class="idx-cap">' + esc(x.cap) + '</span>'
+          + '<div class="idx-top"><span class="idx-cap">' + esc(x.cap) + '</span>'
           + (x.data.value ? '<span class="idx-val tnum">' + esc(x.data.value) + '</span>' : "") + '</div>'
           + '<div class="idx-title">' + esc(x.data.title) + '</div><div class="idx-detail">' + esc(x.data.detail) + '</div></div>').join("")
         + '</div><p class="alert-note">数値予報から機械的に求めた目安です。気象庁や各社が発表している指数そのものではありません。</p>' });
   }
 
   // --- 現在の状況 ---
-  out.push({ key: "now", title: "現在の状況", emoji: "🌡️",
+  out.push({ key: "now", title: "現在の状況",
     summary: "体感 " + fmtTemp(d.now.feels) + "° ・湿度 " + fmtNum(d.now.humidity, "%") + " ・風 " + windText(d.now.windDeg, d.now.wind) + " km/h",
     html: '<dl class="stats tnum">'
       + stat("体感温度", fmtTemp(d.now.feels, 1) + unitLabel())
@@ -1698,7 +1698,7 @@ function weatherSections(city, d) {
   // --- 2週間予報 ---
   if (d.days.length) {
     const tm = d.days[1];
-    out.push({ key: "days", title: "2週間予報（" + d.days.length + "日間）", emoji: "📅",
+    out.push({ key: "days", title: "2週間予報（" + d.days.length + "日間）",
       summary: tm ? "明日 " + wmo(tm.code).label + " " + fmtTemp(tm.hi) + "°/" + fmtTemp(tm.lo) + "° ・降水確率 " + fmtNum(tm.pop, "%") : "",
       html: '<p class="wi-lead">日を選ぶと、その日の詳しい予報が下に出ます。</p>'
         + '<div class="days-wrap"><div class="days-scroll"><div class="days" id="daysStrip">'
@@ -1724,7 +1724,7 @@ function weatherSections(city, d) {
   if (d.hours.length > 1) {
     const temps = d.hours.map(h => h.temp).filter(v => typeof v === "number");
     const pops = d.hours.map(h => h.pop).filter(v => typeof v === "number");
-    out.push({ key: "hourly", title: "48時間の推移", emoji: "📈",
+    out.push({ key: "hourly", title: "48時間の推移",
       summary: (temps.length ? "気温 " + fmtTemp(Math.min.apply(null, temps)) + "〜" + fmtTemp(Math.max.apply(null, temps)) + "°" : "")
         + (pops.length ? " ・降水確率 最大 " + Math.max.apply(null, pops) + "%" : ""),
       html: '<div class="chart-legend"><span><i style="background:var(--accent)"></i>気温 (' + unitLabel() + ')</span>'
@@ -1735,7 +1735,7 @@ function weatherSections(city, d) {
       const pts = d.hours.filter(h => typeof h.pressure === "number");
       let worst = 0;
       for (let i = 0; i + 6 < pts.length; i++) worst = Math.max(worst, pts[i].pressure - pts[i + 6].pressure);
-      out.push({ key: "pressure", title: "気圧の変化", emoji: "🧭", tone: worst >= 6 ? "sev-2" : worst >= 3 ? "sev-1" : "",
+      out.push({ key: "pressure", title: "気圧の変化", tone: worst >= 6 ? "sev-2" : worst >= 3 ? "sev-1" : "",
         summary: (typeof d.now.pressure === "number" ? "現在 " + Math.round(d.now.pressure) + " hPa ・" : "")
           + (worst >= 3 ? "6時間で " + worst.toFixed(1) + " hPa 低下あり" : "大きな低下はない見込み"),
         html: '<div class="chart">' + pressureChart(d.hours) + '</div><p class="alert-note">' + esc(pressureComment(d.hours)) + '</p>' });
@@ -1743,12 +1743,12 @@ function weatherSections(city, d) {
   }
 
   // --- 大気の状態（開いたときに別 API から取得する）---
-  out.push({ key: "air", title: "大気の状態（PM2.5・黄砂など）", emoji: "🌫️", summary: airSummary(city),
+  out.push({ key: "air", title: "大気の状態（PM2.5・黄砂など）", summary: airSummary(city),
     html: '<div id="airBox" class="air-box"><span style="color:var(--text-3);font-size:12.5px">大気質を読み込んでいます…</span></div>' });
 
   // --- 雨雲 ---
   const rs = radar.series && radar.series.forCity === city.id && radar.series.headline;
-  out.push({ key: "radar", title: "雨雲レーダー", emoji: "🌧️", go: "radar",
+  out.push({ key: "radar", title: "雨雲レーダー", go: "radar",
     summary: rs ? rs.title : "地図で雨雲の動きと1時間先までの見通しを見る", html: "" });
   return out;
 }
@@ -1797,7 +1797,6 @@ function openSheet(cityId, dayIndex, opts) {
         + sections.map(x =>
             '<li><button type="button" class="wi-row' + (x.tone ? " " + x.tone : "") + '" '
             + (x.go ? 'data-radar="' + esc(city.id) + '"' : 'data-witem="' + x.key + '"') + '>'
-            + '<span class="wi-emoji" aria-hidden="true">' + x.emoji + '</span>'
             + '<span class="wi-text"><span class="wi-title">' + esc(x.title) + '</span>'
             + '<span class="wi-sum" id="wiSum-' + x.key + '">' + esc(x.summary) + '</span></span>'
             + '<svg class="wi-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
