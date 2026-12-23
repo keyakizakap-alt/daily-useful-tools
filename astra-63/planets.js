@@ -66,9 +66,9 @@ function initWorlds(refresh) {
         const fog=clouds[ci]+mix*(clouds[cn]-clouds[ci]);
         const city=(night[ni]+blend*(night[nn]-night[ni]))*(1.55-fog*.004);
         const sky=(fog+night[ni+2]*1.25)*light[p];
-        pixels[p*4]=2+sky*.72+city+haze*61;
-        pixels[p*4+1]=6+sky+city*.76+haze*152;
-        pixels[p*4+2]=16+sky*1.46+city*.4+haze*310;
+        pixels[p*4]=2+sky*.8+city+haze*70;
+        pixels[p*4+1]=5+sky*.98+city*.76+haze*132;
+        pixels[p*4+2]=11+sky*1.2+city*.4+haze*205;
       }
       ctx.putImageData(frame,0,0);
     };
@@ -95,14 +95,19 @@ function initWorlds(refresh) {
       for(let i=0;i<indices.length;i++){
         const n=points[i],p=indices[i],q=4*((n&~1023)+((n-shift)&1023));
         const value=light[i],edge=limb[i];
-        data[p]=texture[q]*value*.91+edge*70;
-        data[p+1]=texture[q+1]*value+edge*115+4;
-        data[p+2]=texture[q+2]*value*1.18+edge*190+18;
+        data[p]=texture[q]*value+edge*50;
+        data[p+1]=texture[q+1]*value+edge*62+2;
+        data[p+2]=texture[q+2]*value*1.04+edge*80+6;
         data[p+3]=255;
       }
       ctx.putImageData(frame,0,0);
     };
   }
+
+  // One turn takes minutes, so 15 updates a second look continuous. Skipping
+  // the rest keeps scrolling smooth on machines without a fast CPU.
+  const interval=1/15;
+  let painted=-1;
 
   const observer=new IntersectionObserver(entries=>{
     entries.forEach(e=>e.isIntersecting?visible.add(e.target):visible.delete(e.target));
@@ -111,7 +116,7 @@ function initWorlds(refresh) {
   const resize=new ResizeObserver(entries=>{
     for(const {target:el} of entries){
       const s=renderers.get(el);
-      const ratio=Math.min(el===earth?1.65:1.5,(el===earth?1750:420)/el.clientWidth);
+      const ratio=Math.min(devicePixelRatio,el===earth?1.5:2,(el===earth?1440:480)/el.clientWidth);
       const w=Math.round(el.clientWidth*ratio),h=Math.round(el.clientHeight*ratio);
       if(!w||!h||(w===el.width&&h===el.height&&s.paint))continue;
       el.width=w;el.height=h;
@@ -130,12 +135,20 @@ function initWorlds(refresh) {
     }else{
       const img=await texture(name);
       renderers.set(el,{build:(w,h)=>projectWorld(w,h,ctx,img,name)});
+      el.parentElement.classList.add("ready");
     }
     resize.observe(el);observer.observe(el);
   }
-  for(const el of document.querySelectorAll("#earth,[data-world]")){
-    load(el).catch(()=>el.parentElement.hidden=true);
-  }
+  // Fetch each texture only when its section is about to scroll into view.
+  const nearby=new IntersectionObserver(entries=>{
+    for(const {isIntersecting,target:el} of entries){
+      if(!isIntersecting)continue;
+      nearby.unobserve(el);
+      load(el).catch(()=>el.parentElement.hidden=true);
+    }
+  },{rootMargin:"600px"});
+  load(earth).catch(()=>scene.hidden=true);
+  document.querySelectorAll("[data-world]").forEach(el=>nearby.observe(el));
   function rotate(delta){
     rotation=(rotation+delta+4096)%4096;
     earth.setAttribute("aria-valuenow",Math.floor(rotation*360/4096));
@@ -158,6 +171,8 @@ function initWorlds(refresh) {
   };
   return {visible,draw(t){
     time=t;
+    if(t-painted<interval&&t>painted)return;
+    painted=t;
     for(const el of visible)renderers.get(el)?.paint?.(t);
   }};
 }

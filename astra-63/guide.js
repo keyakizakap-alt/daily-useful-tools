@@ -54,7 +54,7 @@ $("sound").onclick=()=>{
     ambience={notes,volume};
   }
   $("sound").setAttribute("aria-pressed",!!ambience);
-  $("sound").lastChild.textContent=ambience?"SOUND ON":"SOUND OFF";
+  $("sound").lastChild.textContent=ambience?"環境音 オン":"環境音 オフ";
 };
 
 // Demo 1. The audio clock and the drawn trajectory share a two-second timeline.
@@ -128,7 +128,7 @@ function shop(){
   const sales=+$("sales").value,cost=+$("cost").value,net=sales-cost;
   $("salesVal").textContent=sales+"万円";
   $("costVal").textContent=cost+"万円";
-  $("income").innerHTML=[30,net].map((n,i)=>'<div class="track">'+(i?"今月":"先月")+'<div style="background:linear-gradient(to right,#ffffff10 39.5%,#abc 39.5% 40%,#ffffff10 40%)"><i style="margin-left:'+(40+Math.min(n,0)*.4)+'%;width:'+Math.abs(n)*.4+'%;'+(n<0?'background:#ffa286':'')+'"></i></div><b>'+n+'万円</b></div>').join("");
+  $("income").innerHTML=[30,net].map((n,i)=>'<div class="track">'+(i?"今月":"先月")+'<div style="background:linear-gradient(to right,#ffffff14 39.5%,#abc 39.5% 40%,#ffffff14 40%)"><i style="margin-left:'+(40+Math.min(n,0)*.4)+'%;width:'+Math.abs(n)*.4+'%;'+(n<0?'background:#ffa286':'')+'"></i></div><b>'+n+'万円</b></div>').join("");
   const delta=n=>n?Math.abs(n)+"万円"+(n>0?"増":"減"):"横ばい";
   $("reason").textContent="先月に比べ、売上は"+delta(sales-100)+"、費用は"+delta(cost-70)+"。利益は"+delta(net-30)+"です。"+(sales>100&&net<30?"売上の伸びを費用の増加が上回りました。":net<0?"費用が売上を上回り、赤字になりました。":"");
 }
@@ -180,32 +180,15 @@ let paused=reduce.matches,elapsed=0,prev=0,request;
 const dots=Array.from({length:215},()=>[Math.random(),Math.random()*.79,Math.random()*6,Math.random()**3]);
 function sky(c,w,h,t){
   for(const [x,y,a,r] of dots){
-    c.globalAlpha=(.54+.45*Math.sin(t*1.3+a*5))*(1-.8*y);
+    c.globalAlpha=(.5+.16*Math.sin(t*.8+a*5))*(1-.8*y);
     c.fillStyle="#d5efff";
     c.beginPath();c.arc(w*x,h*y,.45+r*1.12,0,7);c.fill();
   }
-  for(let i=0;i<3;i++){
-    const f=(t+3.75*i+.48)%11/1.75;
-    if(f>1)continue;
-    const x=w*([.31,.99,.81][i]-.2*f),y=h*([.07,.29,.02][i]+f*.18);
-    const len=Math.min(140,w*.13);
-    const g=c.createLinearGradient(x,y,x+len,y-len*.57);
-    g.addColorStop(0,"#e2f6ff");g.addColorStop(.12,"#75baffaa");g.addColorStop(1,"#416dff00");
-    c.globalAlpha=Math.sin(f*Math.PI)*.83;c.strokeStyle=g;c.lineWidth=1.2;
-    c.beginPath();c.moveTo(x,y);c.lineTo(x+len,y-len*.57);c.stroke();
-    c.beginPath();c.arc(x,y,1.5,0,7);c.fill();
-  }
-  if(!document.querySelector(".earth-scene").hidden)return;
-  const x=w* .63,y=h*.74,r=h*.23;
-  const g=c.createRadialGradient(x,y,0,x,y,r);
-  g.addColorStop(0,"#b2d7ff");g.addColorStop(.33,"#377bff66");g.addColorStop(1,"#0066ff00");
-  c.fillStyle=g;c.globalAlpha=.26+.17*Math.sin(t*1.4);c.fillRect(x-r,y-r,2*r,2*r);
 }
 function art(c,w,h,t,index){
   c.translate(w/2,h/2+7);
-  const g=c.createLinearGradient(-w*.45,-54,w*.43,64);
-  g.addColorStop(0,"#3460ff");g.addColorStop(.53,["#8cfcff","#bfabff","#64e5ff"][index]);g.addColorStop(1,"#414bff");
-  c.strokeStyle=g;c.fillStyle=g;
+  const ink="#a9cdf2";
+  c.strokeStyle=ink;c.fillStyle=ink;
   if(index===0){
     for(let j=0;j<44;j++){
       c.beginPath();
@@ -216,13 +199,13 @@ function art(c,w,h,t,index){
       c.globalAlpha=.5;c.lineWidth=.85;c.stroke();
     }
   }else if(index===1){
-    c.scale(.93,.93);c.transform(1,-.27,.37,.8,0,0);
+    c.scale(.74,.74);c.transform(1,-.27,.37,.8,0,0);
     for(let j=0;j<3;j++){
       const x=-123+j*42,y=-85+j*26+5*Math.cos(t+j);
       c.beginPath();c.roundRect(x,y,166,117,13);
-      c.globalAlpha=1;c.fillStyle="#0b1542";c.fill();
-      c.globalAlpha=.15+j*.12;c.fillStyle=g;c.fill();
-      c.globalAlpha=1;c.strokeStyle="#a7c4ff";c.stroke();
+      c.globalAlpha=1;c.fillStyle="#0b1422";c.fill();
+      c.globalAlpha=.06+j*.06;c.fillStyle=ink;c.fill();
+      c.globalAlpha=1;c.strokeStyle=ink;c.stroke();
       c.fillStyle="#cfdfff";for(let k=0;k<3;k++){c.beginPath();c.arc(x+14+10*k,y+12,2.5,0,7);c.fill()}
       c.fillRect(x+12,y+25,142,1);
       if(j===2){c.fillRect(x+14,y+42,58,60);for(let k=0;k<4;k++)c.fillRect(x+85,y+47+k*14,60-k%2*18,4)}
@@ -272,7 +255,7 @@ function size(el){
   el.width=s.w*s.ratio;el.height=s.h*s.ratio;paint([el]);
 }
 const resize=new ResizeObserver(entries=>{for(const e of entries)size(e.target);refresh()});
-document.querySelectorAll("#stars, .cards canvas").forEach((el,index)=>{
+document.querySelectorAll("#stars, .works canvas").forEach((el,index)=>{
   const c=el.getContext("2d");
   if(!c){el.hidden=true;return}
   scenes.set(el,{c,index});size(el);observe.observe(el);resize.observe(el);

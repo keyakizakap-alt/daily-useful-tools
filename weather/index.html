@@ -176,7 +176,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .seg { display: inline-flex; background: var(--surface-sunk); border: 1px solid var(--border); border-radius: 10px; padding: 2px; }
 .seg button {
   border: 0; background: transparent; padding: 6px 12px; border-radius: 8px;
-  font-size: 12.5px; font-weight: 600; color: var(--text-3);
+  font-size: 12.5px; font-weight: 600; color: var(--text-3); white-space: nowrap;
 }
 .seg button[aria-pressed="true"] { background: var(--surface); color: var(--text); box-shadow: var(--shadow-sm); }
 
@@ -403,6 +403,8 @@ table.compare .cond svg { width: 22px; height: 22px; flex: none; }
   padding: 6px 16px; font-size: 11.5px; font-weight: 700; letter-spacing: .02em;
   border-bottom: 1px solid var(--border);
 }
+/* カード右上の ★ と文字が重ならないようにする */
+.card .alert-strip { padding-right: 38px; word-break: keep-all; }
 .alert-strip.sev-1 { background: #fff5e0; color: #8a6012; border-bottom-color: #f0d9a4; }
 .alert-strip.sev-2 { background: #ffe9e0; color: #9c3a16; border-bottom-color: #f0bda8; }
 .alert-strip.sev-3 { background: #7a1533; color: #fff; border-bottom-color: #7a1533; }
@@ -459,7 +461,6 @@ table.compare .cond svg { width: 22px; height: 22px; flex: none; }
 .advice-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px 14px; }
 .advice-card .cap { font-size: 10.5px; letter-spacing: .06em; color: var(--text-3); font-weight: 700; }
 .advice-card .main { display: flex; align-items: center; gap: 9px; margin-top: 5px; }
-.advice-card .emoji { font-size: 24px; line-height: 1; }
 .advice-card .title { font-size: 15px; font-weight: 700; }
 .advice-card .detail { margin-top: 6px; font-size: 12.5px; color: var(--text-2); line-height: 1.7; }
 .advice-card ul { margin: 7px 0 0; padding-left: 17px; font-size: 12px; color: var(--text-2); line-height: 1.75; }
@@ -543,7 +544,6 @@ table.compare.hours tbody tr { cursor: default; }
 .idx-card.lv-soso  { border-left-color: #c9962b; }
 .idx-card.lv-bad   { border-left-color: #c2563f; }
 .idx-top { display: flex; align-items: center; gap: 7px; }
-.idx-emoji { font-size: 16px; line-height: 1; }
 .idx-cap { font-size: 10.5px; letter-spacing: .06em; color: var(--text-3); font-weight: 700; }
 .idx-val { margin-left: auto; font-size: 12px; font-weight: 700; color: var(--text-2); }
 .idx-title { font-size: 14.5px; font-weight: 700; margin-top: 3px; }
@@ -653,7 +653,6 @@ body:not([data-tab="region"]) .header-actions .seg { display: none; }
 .wi-row.sev-1 { border-left-color: #c9962b; }
 .wi-row.sev-2 { border-left-color: #c2563f; }
 .wi-row.sev-3 { border-left-color: #7a1533; }
-.wi-emoji { font-size: 22px; line-height: 1; width: 28px; text-align: center; flex: none; }
 .wi-text { display: flex; flex-direction: column; min-width: 0; flex: 1; }
 .wi-title { font-size: 14.5px; font-weight: 700; }
 .wi-sum { font-size: 12.5px; color: var(--text-2); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -886,6 +885,8 @@ button.rv-place:hover { background: rgba(255,255,255,.2); }
 .rv-now-icon { flex: none; }
 .rv-now-icon svg { width: 62px; height: 62px; display: block; }
 .rv-now-text { display: flex; flex-direction: column; min-width: 0; }
+/* 短い地名（札幌など）が「札…」と切れないように縮めず、長い地名だけを省略する */
+button.rv-place .rv-place-name { flex-shrink: 0; max-width: 6em; }
 .rv-place { display: flex; align-items: center; gap: 4px; font-size: 19px; font-weight: 800; letter-spacing: .02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .rv-place svg { width: 17px; height: 17px; flex: none; color: #fff; }
 .rv-when { font-size: 12.5px; opacity: .85; }
@@ -948,8 +949,8 @@ button.rv-place:hover { background: rgba(255,255,255,.2); }
 .rv-geo .rv-geo-note { font-size: 11px; opacity: .78; text-align: left; }
 .rv-geo-btns { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
 .rv-geo-btns button { border: 0; border-radius: 12px; padding: 12px; font: inherit; font-size: 14.5px; font-weight: 700; }
-.rv-geo-yes { background: #2f80ff; color: #fff; }
-.rv-geo-yes:hover { background: #1f6ff0; }
+.rv-geo-yes { background: #1a64d6; color: #fff; }
+.rv-geo-yes:hover { background: #1556bb; }
 .rv-geo-no { background: rgba(255, 255, 255, .12); color: #fff; }
 .rv-geo-no:hover { background: rgba(255, 255, 255, .2); }
 .rv-msg, .rv-toast { position: absolute; left: 50%; z-index: 5; max-width: 84%; text-align: center; font-size: 13px; padding: 11px 16px; line-height: 1.6;
@@ -1057,6 +1058,7 @@ button.rv-place:hover { background: rgba(255,255,255,.2); }
   .rv-now { padding: 11px 4px 11px 10px; }
   .rv-now-icon svg { width: 46px; height: 46px; }
   .rv-place, button.rv-place { font-size: 16px; }
+  button.rv-place .rv-place-name { max-width: 4em; }
   .rv-when { font-size: 11px; }
   .rv-temp b { font-size: 30px; }
   .rv-temp small { font-size: 15px; }
@@ -1098,10 +1100,11 @@ button.rv-place:hover { background: rgba(255,255,255,.2); }
   .header-inner { flex-wrap: nowrap; gap: 10px; padding-block: 8px; }
   .brand-mark { width: 32px; height: 32px; border-radius: 9px; }
   .brand-mark svg { width: 20px; height: 20px; }
-  .brand-name { font-size: 15px; }
-  .brand-sub { font-size: 11px; }
+  .brand-name { font-size: 15px; white-space: nowrap; }
+  .brand-sub { display: block; font-size: 11px; white-space: nowrap; }
   .header-actions { flex-wrap: nowrap; gap: 6px; }
   .header-actions .btn { padding: 7px; }
+  .header-actions .seg button { padding: 6px 9px; }
   .btn-label { display: none; }
   .updated { display: none; }
   .sheet-head { flex-wrap: wrap; padding: 15px 16px; }

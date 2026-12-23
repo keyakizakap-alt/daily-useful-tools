@@ -1,133 +1,143 @@
-<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Model Atlas — 生成AIの内部構造</title><meta name="description" content="GPTとClaudeの4モデルを同じ依頼で読み比べ、ルールベースからTransformerまでを動く図で学ぶ。">
-<style>
-:root{color-scheme:dark;--bg:#090a10;--ink:#f6f6fa;--sub:#b5b6c6;--line:#30313e;--a:#bcaaff;--panel:#12131d;--gap:clamp(20px,6vw,108px);--mono:ui-monospace,Consolas,monospace}
-*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:24px}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.85 Arial,"Hiragino Sans","Noto Sans CJK JP",sans-serif}a,button{color:inherit;text-decoration:none}button,select{font:inherit;background:none;border:0;cursor:pointer;padding:0}a,button,select{min-height:44px;display:inline-flex;align-items:center;justify-content:center;transition:.2s}a:hover,button:hover{color:var(--a)}:focus-visible{outline:3px solid var(--a);outline-offset:3px}button:active{transform:scale(.97)}.wrap{max-width:1512px;margin:auto;padding-inline:var(--gap)}header,nav,.row,.brand,.controls,footer{display:flex;align-items:center;justify-content:space-between;gap:24px}header{height:82px;border-bottom:1px solid var(--line)}.brand{gap:11px;font-size:22px;letter-spacing:-.9px;font-weight:bold}nav{gap:38px;font-size:14px;color:#d5d6df}.motion{width:44px;border:1px solid #494a59;border-radius:50%;font-size:16px}
-.hero{position:relative;isolation:isolate;min-height:clamp(555px,45vw,705px);display:flex;align-items:center}.intro{padding:60px 0 76px}.tag,small{display:flex;align-items:center;gap:12px;font:12px/1.6 var(--mono);letter-spacing:1.6px;color:var(--a)}.tag:before{content:"";width:30px;height:1px;background:currentColor}h1,h2,h3,p{margin:0}h1{font-size:clamp(56px,5.45vw,88px);letter-spacing:-.055em;line-height:1.23;margin:24px 0;font-weight:700}p{color:var(--sub)}.intro p{max-width:29em}.actions{display:flex;gap:26px;align-items:center;margin-top:36px;font-size:14px;font-weight:bold}.primary{padding:5px 23px;height:52px;background:var(--a);color:#111020;border-radius:28px;gap:20px}.primary:hover{background:#ddd5ff;color:#17142c}.actions span{font-size:21px;font-weight:400}.actions a+a{gap:10px}.art{position:absolute;width:60%;height:100%;right:-5%;z-index:-1;top:0}canvas{width:100%;height:100%;display:block}.caption{position:absolute;bottom:20px;right:9%;font:11px var(--mono);color:#aba9c1;letter-spacing:1px}.caption:before{content:"✳";color:var(--a);margin-right:8px}
-section{border-top:1px solid var(--line);padding:64px 0 88px}h2{font-size:clamp(30px,3.1vw,52px);letter-spacing:-.04em;line-height:1.35;margin:14px 0 18px}.row{align-items:end;flex-wrap:wrap;margin-bottom:32px}select{background:var(--panel);color:var(--ink);border:1px solid #454555;padding:0 14px;border-radius:8px;font-size:15px}label{font-size:14px;color:var(--sub)}.prompt{padding:20px 0 24px;border-block:1px solid var(--line);display:flex;align-items:center;gap:20px;font-size:18px}.prompt b{color:var(--a);font-size:13px;white-space:nowrap}.grid{display:grid;grid-template-columns:repeat(4,1fr);margin:32px 0;gap:0}.model{padding-inline:clamp(14px,2vw,34px);border-left:1px solid var(--line)}.model:first-child{padding-left:0;border:none}.model:last-child{padding-right:0}.model svg{width:100%;height:95px;display:block;margin-bottom:16px}.model small{font-size:11px}.model h3{font-size:clamp(21px,1.8vw,30px);line-height:1.3;margin:5px 0 20px;letter-spacing:-.6px}.model p{font-size:15px}.model strong{display:block;margin-bottom:6px}.sample{border-top:1px solid var(--line);margin-top:22px;padding:18px 0 0}.sample b,.note{font-size:13px;color:var(--sub)}.sample b{color:var(--a);display:block;margin-bottom:8px}.model a,#refs a{font-size:14px;color:var(--a);text-decoration:underline;text-underline-offset:5px}.model a:hover,#refs a:hover{color:white}.model a{margin-top:12px}.tabs{display:flex;gap:26px;border-bottom:1px solid var(--line);margin-top:32px}.tabs button{padding:10px 0;border-bottom:2px solid transparent;color:var(--sub)}button[aria-pressed=true]{color:var(--a);border-color:var(--a)}.lab{background:var(--panel);padding:clamp(18px,3vw,48px);margin-top:24px;border-radius:14px}.lab .row{align-items:center;gap:14px;margin-bottom:10px}.lab h3{font-size:clamp(18px,2vw,30px)}.controls{gap:4px}.controls button{padding:0 14px;border:1px solid var(--line);border-radius:24px;font-size:14px}.viz{width:100%;display:block;max-width:850px;margin:20px auto}.split{display:grid;grid-template-columns:1fr 1fr;gap:36px}.split strong{display:block;margin-bottom:6px;color:var(--a)}.trace{stroke-dasharray:6 12;animation:dash 1.35s linear infinite}@keyframes dash{to{stroke-dashoffset:-36}}.still *{animation-play-state:paused!important;scroll-behavior:auto!important;transition:none!important}.still{scroll-behavior:auto}.enter{animation:appear .32s ease-out}@keyframes appear{from{opacity:.3;transform:translateY(7px)}}#refs{padding-bottom:40px}#refs a{margin-right:22px}footer{border-top:1px solid var(--line);padding:24px 0;color:var(--sub);font-size:13px}
-@media(max-width:1000px){.grid{grid-template-columns:repeat(2,1fr);row-gap:42px}.model:nth-child(odd){border:0;padding-left:0}.intro p{max-width:24em}.art{width:55%}nav{gap:18px}}
-@media(max-width:760px){header{height:66px}.brand{font-size:18px;gap:6px}.brand svg{width:28px}nav a{display:none}nav{gap:12px}nav a:first-child{display:flex;font-size:12px}.hero{display:block}.intro{padding:40px 0 0}.art{position:relative;width:100%;right:0;height:clamp(260px,80vw,380px)}.caption{font-size:9px;bottom:12px;right:0}.tag{font-size:10px}h1{font-size:clamp(38px,10.6vw,64px);margin:18px 0}.intro p{font-size:14px;max-width:34em}.actions{font-size:13px;gap:16px;margin-top:22px}.primary{gap:10px;padding:0 16px;height:46px}section{padding:42px 0}.tabs{gap:0;justify-content:space-between;font-size:13px}.split{grid-template-columns:1fr;gap:16px}.prompt{display:block;font-size:16px}.prompt b{display:block}.row{gap:12px;margin-bottom:18px}.lab p{font-size:14px}.viz{margin:24px auto}.model{padding:0;border:none}.grid{grid-template-columns:1fr;gap:26px}.model+.model{border-top:1px solid var(--line);padding-top:24px}.model svg{float:right;width:30%;height:64px}.sample{margin-top:14px;padding:0;border:0}.model h3{font-size:22px}.model a{margin:0}.note{font-size:12px}.controls button{padding:0 11px}footer{gap:8px;font-size:12px}}
-.token{animation:token 3s infinite}@keyframes token{0%,33%{opacity:0}50%,100%{opacity:1}}.still .token{animation:none}@media(max-width:760px){.viz{font-size:19px}.tabs button{min-width:44px}.lab h3{font-size:clamp(15px,4.4vw,20px)}.model svg{width:25%}.model h3{font-size:clamp(18px,5.5vw,23px)}} .art{display:grid;place-items:center;width:55%;right:-2%}#stack{width:100%;height:100%;max-height:650px;overflow:visible}.art svg text{font-size:16px;fill:#eeeaff}.art svg .lit text{fill:#171027;font-size:20px;font-weight:bold}.art svg .micro{font:11px var(--mono);letter-spacing:1px;fill:#bcaaff}.signal{stroke-dasharray:2 32;stroke-linecap:round;animation:dash 1.7s linear infinite}.lit{animation:lit 6s infinite}@keyframes lit{0%,38%,100%{opacity:.6}15%{opacity:1}}
-.bench{margin:32px 0 16px;padding:clamp(16px,3vw,44px);background:var(--panel);border:1px solid var(--line);border-radius:16px}.examples,.transport,#steps{display:flex;align-items:center;gap:12px}.examples button,.transport button{font-size:14px;border-radius:30px;border:1px solid #555568;padding:0 18px}.examples [aria-pressed=true],#advance{background:var(--a);color:var(--bg);border-color:var(--a)}#steps{margin-top:26px;gap:0}#steps button{flex:1;padding:10px 0;gap:10px;color:var(--sub);border-bottom:2px solid #39394b}#steps b{font:13px var(--mono)}#steps button[aria-pressed=true],#steps button:hover{color:var(--a);border-color:var(--a)}.cut{display:grid;grid-template-columns:1.18fr 1fr;align-items:center;gap:5%;min-height:360px;padding:28px 0}.cut h3{font-size:clamp(22px,2vw,32px);line-height:1.38;margin:12px 0 16px}.cut svg{display:block;width:100%;max-height:380px}#take{color:var(--ink);margin-top:18px;border-left:2px solid var(--a);padding-left:14px}.transport{justify-content:space-between;border-top:1px solid var(--line);padding-top:20px}button:disabled{opacity:.4;cursor:default;color:var(--sub)}#auto{border:none;color:var(--a)}details{margin-top:22px;border-top:1px solid var(--line)}summary{cursor:pointer;padding:18px 0}details p{max-width:52em;margin-bottom:12px}.model svg{height:auto;max-height:150px}.model .route{font-size:14px;fill:var(--ink)}.model .trace{animation-duration:2s}.model h3{margin-bottom:12px}.model small{margin-top:4px}
-@media(max-width:1000px){nav{gap:14px}.cut{grid-template-columns:1fr 1fr}.cut p{font-size:14px}.art{width:54%}.model svg{max-height:145px}}
-@media(max-width:760px){.art{width:100%;right:0;height:auto;margin:8px auto 20px;max-width:430px}#stack{height:auto}.art svg text{font-size:20px}.art svg .micro{font-size:14px}.cut{display:block;padding:0 0 18px}.cut svg{margin:8px auto 16px;max-height:265px}.examples{display:grid;grid-template-columns:1fr 1fr;gap:6px}.examples button{font-size:13px;line-height:1.5;padding:6px 8px;border-radius:10px;text-wrap:balance}#steps{margin-top:10px}#steps button{flex-direction:column;gap:3px;font-size:12px}.transport{gap:0}.transport button{font-size:13px;padding:0 10px}.model svg{float:none;width:100%;margin:10px auto}.cut h3{font-size:21px}.actions{gap:14px}.intro p{font-size:14px}.model .route{font-size:13px}}
-</style>
-<div class="wrap"><header><a class="brand" href="#top"><svg width="36" height="36" viewBox="0 0 40 40" id="logo" aria-hidden="true"></svg>Model Atlas</a><nav><a href="#models">モデル比較</a><a href="#inside">モデルの内部</a><a href="#history">AIの進化</a><a href="#refs">参考資料</a><button class="motion" id="motion" aria-label="動きを止める">Ⅱ</button></nav></header>
-<main id="top"><div class="hero"><div class="intro"><div class="tag">TRANSFORMER · 概念図</div><h1>AIはどう<br>答えをつくる？</h1><p>同じ質問でも、モデルが変わると何が変わるのか。<br>GPTとClaudeの4モデルを比べながら、<br>言葉を読み、答えを生み出す仕組みを探ります。</p><div class="actions"><a class="primary" href="#inside">内部構造をたどる <span>↓</span></a><a href="#models">4モデルを比較 <span>↘</span></a></div></div><div class="art"><svg id="stack" viewBox="0 0 620 540" role="img" aria-label="上からトークン、埋め込み、自己注意、特徴変換、次の語の予測へと流れる模式図"></svg></div></div>
-<section id="inside"><div class="tag">INSIDE A TRANSFORMER</div><h2>答えが生まれる5段階。</h2><p>共通の指示は「文末の『はし』を漢字一字で答えて」です。図では指示の部分を省いています。　例文を変えて、どの段階で「橋」と「箸」の違いが現れるか見てみましょう。</p>
-<div class="bench"><div class="examples"><button id="river">川を渡るときの「はし」</button><button id="meal">ごはんを食べるときの「はし」</button></div>
-<div id="steps"></div><div class="cut"><div><svg id="slice" viewBox="0 0 420 270" role="img"></svg></div><div aria-live="polite"><small id="count"></small><h3 id="title"></h3><p id="detail"></p><p id="take"></p></div></div>
-<div class="transport"><button id="prev">← 戻る</button><button id="auto"></button><button id="advance">次へ →</button></div></div>
-<p class="note">典型的なデコーダー型Transformerの概念図です。語の区切り、色、線の太さ、候補の割合は教材用の例です。各製品の層数や内部の計算値は示していません。</p>
-<details><summary>層を重ねると、何が変わる？</summary><p>一つのブロックでは、自己注意で位置どうしの情報を混ぜ、フィードフォワード層で各位置の特徴を変換します。残差接続は変換前の情報を結果に足し、正規化は値の尺度を整えます。図ではこの繰り返しを一組にまとめました。</p><p>文章を生成するときは、選んだトークンを文脈に追加し、次の候補を計算します。学習時には予測の誤差をもとに重みを更新しますが、通常の回答生成では重みを固定したまま、入力に応じて各層の数値が変わります。</p></details>
-</section>
-<section id="models"><div class="tag">MODEL COMPARISON</div><div class="row"><div><h2>同じ依頼、<span style="white-space:nowrap">4つの答え方。</span></h2><p>テーマを切り替えて、どこに着目すると役立つかを読み比べてみましょう。</p></div><label>依頼のテーマ　<select id="topic"><option>Web開発</option><option>旅行計画</option><option>企画提案</option></select></label></div><div class="prompt"><b>共通の依頼</b><span id="question"></span></div><p class="note" style="margin-top:14px">得意分野は各社の公式説明に基づきます。工程図と回答は特徴を説明するための作例です。図は上から下へ読み、折り返しは再検証、合流は条件の比較を表します。実際の出力や内部の思考過程を記録したものではありません。</p><div id="cards" class="grid" aria-live="polite"></div><p class="note">使い分けの目安　｜　日常の作業を幅広く任せるならSol、試行と検証を重ねるならAstra。判断の難しい案件はOpus、仕様の決まった制作はSonnetから。実際の応答は指示やツール、推論設定でも変わります。</p></section>
-<section id="history"><div class="tag">HOW IT WORKS</div><h2>「はし」は、橋？ <span style="white-space:nowrap">それとも箸？</span></h2><p>昔の対話プログラムから今の言語モデルまで、同じ言葉の扱い方を比べます。<br>Transformerはニューラルネットワークの一種。大きな工夫は、文中の離れた語も直接関連づけられることです。</p>
-<div class="tabs" id="tabs"><button>ルール型</button><button>ニューラル網</button><button>Transformer</button><button>生成AI</button></div><div class="lab"><div class="row"><h3 id="phrase"></h3><div class="controls"><button id="swap">例文を切替 ⇄</button><button id="next">次の方式 →</button></div></div><div id="scene" aria-live="polite"></div></div><p class="note" style="margin-top:16px">図は各方式の特徴を切り出した教材です。線の太さや単語の区切りは説明用で、4モデルの実測値や固有の設計を示すものではありません。</p></section>
-<section id="refs"><div class="tag">SOURCES</div><h2>もっと詳しく知る。</h2><p>各社のモデル発表と、仕組みを解説した原論文・教材</p><div id="links"></div></section></main><footer>Model Atlas　／　2026.12.17 確認<a href="#">先頭へ ↑</a></footer></div>
-<script>
-const $=id=>document.getElementById(id),urls=["https://openai.com/index/introducing-gpt-6-2-astra-sol/","https://openai.com/index/introducing-gpt-6-3-astra/","https://www.anthropic.com/claude-opus-5-5","https://www.anthropic.com/claude-sonnet-5-5","https://developers.google.com/machine-learning/crash-course/llm/transformers"].concat(['https://courses.cs.umbc.edu/undergraduate/CMSC471/papers/weizenbaum.eliza.1966.pdf','https://developers.google.com/machine-learning/crash-course/neural-networks/backpropagation','https://arxiv.org/abs/1706.03762'])
-const data=[
-['OpenAI','GPT-6.2 Sol','要点を整理して進める','文章作成から複数の手順を伴う作業まで、幅広い日常業務を効率よくこなす汎用モデル。'],
-['OpenAI','GPT-6.3 Astra','仮説を試し、結果を検証する','難しい推論や開発に向くモデル。CodexやResponses APIの持続モードでは、長時間の試行錯誤も可能です。'],
-['Anthropic','Claude Opus 5.5','条件を見比べて判断する','複雑な設計や慎重な判断を要する仕事が得意。重要な情報を先に伝える傾向も報告されています。'],
-['Anthropic','Claude Sonnet 5.5','決まった要件を形にする','範囲の明確なバグ修正や、文書・スライドの仕上げが得意。Opus 5.5より速く、低コストな選択肢です。']]
-const tasks=[
-['スマホで予約ボタンがときどき反応しません。どう直しますか？','まず端末と発生手順を確認します。タップが届いているか、予約の通信が始まるかの順で切り分けます。','スクロール直後と通常時でタップ先を記録します。重なった要素が原因なら、一時的に外して再現率が変わるか試します。','最初に二重予約を防ぎます。処理済みで表示だけ遅い場合もあるので、予約履歴を照合してから再送の可否を決めます。','透明な装飾がタップを遮っている場合は、その要素に pointer-events: none を指定します。修正後は実機で1回のタップで予約が1件入るか確認します。'],
-['福岡空港を17時に出発。最終日は太宰府と天神のどちらがいい？','短時間で食事と買い物を楽しむなら天神です。午前に散策、昼食後に荷物を受け取って空港へ向かいましょう。','まず搭乗手続きの締切から逆算します。両ルートの時刻表を確認し、乗り継ぎが1本遅れても間に合うか比べます。','乗り遅れのリスクを抑えるなら天神を勧めます。参拝が旅の主目的で、朝早く出られる場合は太宰府を優先します。','天神案でしおりを作ります。午前は買い物、昼は駅近くで食事。空港へ出る時刻は国内線か国際線かを確認して入れます。'],
-['島の空き家を活用する事業を、コンテストでどう伝える？','「空き家を、島で働ける宿に」。持ち主の悩み、滞在者の使い方、収益の流れを順に紹介しましょう。','空き家の維持費を宿泊収入で賄えるかを検証します。閑散期の稼働率と改修費を変えて、成立条件を図にします。','地域に残る利益を主題にします。宿泊収入と住民の管理負担を並べ、誰が運営を担えるかまで示すと説得力が出ます。','冒頭の1枚には空き家の写真と「空き家に、働く旅人を。」の一行を。次の1枚で所有者・運営者・宿泊者の関係を図解します。']]
-const link=(i,t)=>'<a target="_blank" rel="noopener noreferrer" href="'+urls[i]+'">'+t+' ↗</a>'
-$('links').innerHTML=[...data.map(x=>x[1]),'Google｜大規模言語モデル','ELIZA 原論文（1966）','Google｜誤差逆伝播','Transformer 原論文（2017）'].map((v,i)=>link(i,v)).join('')
-function route(i){
-let words=[
-[['状況を聞く','原因を整理','対策を提示'],['再現する','仮説を試す','再検証'],['重複の危険','履歴の照合','再送判断'],['対象を特定','修正する','実機確認']],
-[['要望を整理','行程にする','提案する'],['時刻を確認','遅延を想定','再計算'],['余裕を優先','目的を優先','行先決定'],['予定を区切る','時刻を記入','しおり']],
-[['課題を整理','価値を抽出','一言にする'],['費用を仮定','条件を変える','再試算'],['地域の利益','運営の負担','事業判断'],['写真を選ぶ','見出し作成','図解する']]
-][$('topic').selectedIndex][i]
-let p=(x,y,t)=>rect(x-49,y-17,98,34,'#27253e',6)+txt(x,y+5,t,14,'white')
-let r=i===2?wire('M56 36V65H124V98M192 36V65H124',mint)+p(56,24,words[0])+p(192,24,words[1])+p(124,104,words[2]):wire('M58 28H188V100H130')+p(56,28,words[0])+p(190,28,words[1])+p(126,100,words[2])
-if(i===1)r+=wire('M77 100H56V45',mint,2)+line('M51 55L56 46L61 55',mint,2)
-r+=i===2?line('M118 75L124 84L130 75',mint,2):line('M128 23L137 28L128 33 M184 94L176 100L184 106',purple,2)
-return '<svg viewBox="0 0 248 130" role="img" aria-label="進め方の例 '+words.join(i===2?'、':'から')+'">'+r+'</svg>'}
-function compare(){let t=tasks[$('topic').selectedIndex];$('question').textContent=t[0];$('cards').innerHTML=data.map(([a,b,c,d],i)=>{
-return '<article class="model"><small>'+a+'</small><h3>'+b+'</h3>'+route(i)+'<strong>'+c+'</strong><p>'+d+'</p><div class="sample"><b>回答の作例</b><div>'+t[i+1]+'</div></div>'+link(i,'公式発表')+'</article>'}).join('');animate('cards')}
-function animate(id){if(!paused)$(id).animate([{opacity:.45,transform:'translateY(5px)'},{opacity:1,transform:'none'}],{duration:230})}
-let paused=matchMedia('(prefers-reduced-motion: reduce)').matches
-let mode=2,food=false
-const buttons=[...$('tabs').children]
-function show(){
-buttons.forEach((b,i)=>b.setAttribute('aria-pressed',mode===i));$('next').textContent=mode===3?'最初に戻る ↺':'次の方式 →'
-let noun=food?'ごはん':'川',verb=food?'食べる':'渡る',ans=food?'箸':'橋',other=food?'橋':'箸'
-$('phrase').textContent='「'+noun+'を'+verb+'ときに使う、はし」'
-let g='',a='#bcaaff'
-function path(d,w=2,active=true){g+='<path d="'+d+'" stroke="'+(active?a:'#535569')+'" stroke-width="'+w+'" fill="none"/>';if(active)g+='<path d="'+d+'" stroke="white" stroke-width="1.7" class="trace" fill="none"/>'}
-function box(x,y,s,w=84,on=false){g+='<rect x="'+(x-w/2)+'" y="'+(y-20)+'" width="'+w+'" height="40" rx="8" stroke="'+(on?a:'#55576e')+'" fill="'+(on?a:'#1b1c29')+'"/><text x="'+x+'" y="'+(y+5)+'" fill="'+(on?'#101020':'white')+'">'+s+'</text>'}
-if(mode===0){path('M60 90H372');box(58,90,noun);box(212,90,'「'+noun+'」を検出',146);box(370,90,ans,74,true)}
-if(mode===1){for(let j=0;j<4;j++){let y=26+j*42;for(let k=0;k<2;k++){let z=48+k*84;path('M92 '+z+'L210 '+y,1,j%2===k);path('M210 '+y+'L335 '+z,k===0?2:1,k===0)}g+='<circle cx="210" cy="'+y+'" r="9" fill="#bcaaff"/>'}box(54,48,noun);box(54,132,verb);box(370,48,ans,72,true);box(370,132,other,72)}
-if(mode===2){[46,146,254].forEach((x,i)=>path('M'+x+' 124 Q'+((x+370)/2)+' '+[-68,2,54][i]+' 370 124',(food?[3,5,1]:[5,3,1])[i],i<2));box(46,130,noun);box(146,130,verb);box(254,130,'使う');box(370,130,'はし',78,true)}
-if(mode===3){path('M90 90H330');box(52,90,'文脈');box(195,90,'次の候補',110);box(332,90,ans,52,true);g+='<g class="token">';box(392,90,'です',48);g+='</g>'}
-let [title,body,read,exp]=[
-['ルール型｜人が条件を書く','1966年の対話プログラムELIZAは、キーワードと文のパターンを使って応答を組み立てました。ここでは簡単な判定ルールに置き換えます。','条件が一致したら「'+ans+'」','「川」なら橋、「ごはん」なら箸。用意した規則にない「お弁当」では、この例のプログラムは判定できません。'],
-['ニューラルネットワーク｜例から学ぶ','ここでは単純な分類器を使います。学習時に予測と正解のずれを測り、ずれが小さくなるように接続の強さ（重み）を調整します。','入力から層を通って「'+ans+'」へ','左の語を数値に変え、中央の層で特徴を組み合わせます。右で橋と箸を採点し、高い方を選びます。この例では語順を入力していません。'],
-['Transformer｜語と語を結びつける','自己注意（Self-Attention）は、ある語とほかの語の関連度を計算し、重みづけして情報を集める仕組みです。位置の情報も使い、層を重ねて文脈を反映します。','「'+noun+'」「'+verb+'」が手がかり','右端の「はし」に情報が集まる様子です。太い線ほど強い関連を表します。この文なら「'+ans+'」が自然です。実際には複数の注意機構が並行して働きます。'],
-['生成AI｜続きを一つずつ選ぶ','代表的な文章生成モデルは、Transformerで文脈を処理し、次に続くトークン（文字や単語の断片）の確率を計算します。','「'+ans+'」から「'+ans+'です」へ','選んだトークンを文末に加え、更新した文脈からまた次を予測します。自然な続きでも、事実として正しいとは限りません。']
-][mode]
-$('scene').innerHTML='<svg class="viz" viewBox="0 0 424 180" text-anchor="middle" font-size="16" role="img" aria-label="'+read+'">'+g+'</svg><div class="split"><div><strong>'+title+'</strong><p>'+body+'</p></div><div><strong>'+read+'</strong><p>'+exp+'</p></div></div>';animate('scene')}
-buttons.forEach((b,i)=>b.onclick=()=>{mode=i;show()});$('swap').onclick=()=>{food=!food;show()};$('next').onclick=()=>{mode=(mode+1)%4;show()};show()
-for(let i=0;i<7;i++)$('logo').innerHTML+='<ellipse cx="20" cy="20" rx="18" ry="6" transform="rotate('+i*25.71+' 20 20)" stroke="#bfadff" stroke-width="1.4" fill="none"/>'
-const purple='#bcaaff',mint='#8fe9db',gray='#706c8b'
-const seq=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('')
-const line=(d,col=gray,w=1,cls='')=>'<path class="'+cls+'" d="'+d+'" fill="none" stroke="'+col+'" stroke-width="'+w+'"/>'
-const circle=(x,y,r=4,c=purple)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'"/>'
-const txt=(x,y,s,size=16,c='white',align='middle',cls='')=>'<text x="'+x+'" y="'+y+'" font-size="'+size+'" class="'+cls+'" fill="'+c+'" text-anchor="'+align+'">'+s+'</text>'
-const rect=(x,y,w,h,c,r=5,o=1)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+c+'" opacity="'+o+'"/>'
-const wire=(d,c=purple,w=1)=>line(d,c,w)+line(d,'white',2,'signal')
-function tower(){
-let g='<defs><linearGradient id="sheet" x2="1" y2="1"><stop stop-color="#544584"/><stop offset=".53" stop-color="#25213e"/><stop offset="1" stop-color="#161427"/></linearGradient></defs>'
-const layers=['トークン','埋め込み','自己注意','特徴変換','次の候補'],en=['TOKENS','EMBEDDING','ATTENTION','FEED FORWARD','PREDICTION']
-for(let k=4;k>=0;k--){
-let y=71+k*98
-g+='<g transform="translate(240 '+y+')">'
-if(k<4)g+=seq(11,i=>{let x=(i-5)*29,t=23-Math.abs(i-5)*4;return line('M'+x+' '+t+'v98','#6c609d',.8)+line('M'+x+' '+t+'v98',i%3?purple:mint,2,'signal')})
-g+='<path d="M-198 0L-26 -58 198 0 26 58Z" fill="url(#sheet)" stroke="#ad97fe"/><path d="M-198 0v7L26 65 198 7V0L26 58Z" fill="#43356a" stroke="#9882e3"/>'
-g+='<g class="lit" style="animation-delay:-'+(6-k)+'s" transform="matrix(1 .259 -.9 .304 -12 -47)">'
-if(k===0)g+=seq(4,i=>rect(7+i*50,43,45,80,'#cbbcff',6)+txt(29+i*50,95,['川','を','渡る','はし'][i],19,'#100e20'))
-if(k===1)g+=seq(12,i=>seq(9,j=>rect(6+i*17,10+j*17,14,14,(i+j)%4?purple:mint,2,.23+.76*Math.abs(Math.sin(i*3+j*4)))))
-if(k===2)g+=seq(7,i=>seq(i+1,j=>line('M'+(17+i*29)+' 16L'+(17+j*29)+' 143',(i+j)%4?purple:mint,(i+j)%4?1:3))+circle(17+i*29,16,6,'white')+circle(17+i*29,143,6,mint))
-if(k===3)g+=seq(6,i=>seq(9,j=>line('M'+(14+i*36)+' 18L'+(10+j*24)+' 83 '+(14+i*36)+' 146','#a592e0',.9))+circle(14+i*36,18,6)+circle(14+i*36,146,6))+seq(9,j=>circle(10+j*24,83,6,mint))
-if(k===4)g+=seq(10,i=>rect(10+i*20,144-[118,80,63,52,40,28,18,15,10,8][i],14,[118,80,63,52,40,28,18,15,10,8][i],i?purple:mint,2))
-g+='</g>'+line('M146 -13L186 -35H225','#887aaa')+circle(146,-13,3,'white')+txt(235,-36,layers[k],16,'white','start')+txt(235,-16,en[k],11,purple,'start','micro')+'</g>'
-}
-$('stack').innerHTML=g}
-tower()
-let step=0,meal=false,timer=null
-const stages=['分割','数値化','自己注意','特徴変換','予測']
-$('steps').innerHTML=stages.map((s,i)=>'<button><b>0'+(i+1)+'</b>'+s+'</button>').join('')
-function stage(){
-const n=meal?'ごはん':'川',v=meal?'食べる':'渡る',a=meal?'箸':'橋',b=meal?'橋':'箸',words=[n,'を',v,'ときの','はし']
-const token=(i,y)=>rect(6+i*83,y,76,40,i===4?purple:'#2c2b42')+txt(44+i*83,y+26,words[i],17,i===4?'#171525':'white')
-const vec=(x,y,i,h=8)=>seq(h,j=>rect(x,y+j*14,58,11,(i*2+j)%3?purple:mint,2,.22+.77*Math.abs(Math.sin((i+1)*3+j*7+(meal&&(i===0||i===2)?5:0)))))
-let s=''
-if(step===0)s=txt(210,45,words.join(''),22)+seq(5,i=>wire('M210 63Q210 116 '+(44+i*83)+' 148')+token(i,150)+txt(44+83*i,223,'位置 '+(i+1),15,purple))
-if(step===1)s=seq(5,i=>token(i,14)+wire('M'+(44+i*83)+' 54v43')+vec(15+i*83,98,i))+txt(210,248,'色の違いはベクトルの値を表します',16,purple)
-if(step===2)s=seq(5,i=>{let x=44+i*83,w=(meal?[4,1,8,1,2]:[8,1,4,1,2])[i];return line('M'+x+' 60Q'+x+' 150 350 195',w>2?mint:gray,w)+line('M'+x+' 60Q'+x+' 150 350 195','white',1.8,'trace')+token(i,16)})+rect(288,180,125,52,purple)+txt(350,212,'はし',20,'#100e20')+txt(10,216,'強い手がかり',16,mint,'start')+txt(10,242,n+'・'+v,19,'white','start')
-if(step===3)s=seq(6,i=>seq(11,j=>line('M56 '+(35+i*35)+'L210 '+(22+j*20)+'L364 '+(35+i*35),((j+i)%4?'#403d5e':'#a18fd1'),1)))+seq(4,i=>wire('M56 '+(35+i*35)+'L210 '+(22+i*60)+'L364 '+(210-i*35),mint,2))+seq(6,i=>circle(56,35+i*35,7)+circle(364,35+i*35,7,mint))+seq(11,i=>circle(210,22+i*20,6))+txt(56,256,'文脈込み',16)+txt(210,256,'非線形変換',16)+txt(364,256,'新しい特徴',16)
-if(step===4)s=txt(10,28,'次のトークンの確率（架空の例）',16,purple,'start')+[a,b,'端','他'].map((t,i)=>{let y=52+i*40,p=[78,12,6,4][i];return txt(24,y+16,t,18)+rect(54,y,284,19,'#29293d',3)+rect(54,y,p*2.84,19,i?purple:mint,3)+txt(408,y+16,p+'%',17,'white','end')}).join('')+txt(210,251,'この例では「'+a+'」を選び、次へ',18,mint)
-const notes=[
-['文を小さな単位に分ける','トークナイザーが文字列をトークンに区切り、それぞれを辞書の番号に変えます。実際は一つの単語が複数に分かれることもあります。','どちらの文も末尾は「はし」。この段階では、まだ漢字を選びません。'],
-['番号から数値の列を取り出す','埋め込み表を引いて、トークンの番号に対応するベクトルを取り出します。語順も扱えるよう、モデルは位置の情報を使います。','例文を変えても、同じ「はし」の初期埋め込みは同じです。'],
-['「はし」に文脈を集める','「はし」のQuery（検索条件）と各語のKey（照合先）を比べ、関連度に応じてValue（取り込む情報）を混ぜます。複数のヘッドがこの計算を並行して行います。','この図では「'+(meal?v:n)+'」からの線が最も太く、「'+a+'」の解釈につながります。'],
-['各位置の特徴を変換する','フィードフォワード層では、各位置に同じ変換を個別に適用します。線形変換と非線形な演算を組み合わせ、特徴の組み合わせに応じて出力が変わります。','自己注意で位置をまたいで集め、ここでは位置ごとに変換。この組を何層も通ります。'],
-['候補を比べ、続きを選ぶ','最後の位置のベクトルを語彙ごとの点数に変換し、Softmaxで合計が1になる確率に直します。最大値を選ぶ方法や、確率に従って抽選する方法があります。','「'+a+'」を末尾に追加し、次は終了を示すトークンなどを予測します。数値は正解の保証ではありません。']
-][step]
-$('river').setAttribute('aria-pressed',!meal);$('meal').setAttribute('aria-pressed',meal)
-Array.from($('steps').children).forEach((el,i)=>el.setAttribute('aria-pressed',i===step))
-$('slice').innerHTML=s;$('slice').setAttribute('aria-label',notes[0]+'。'+notes[2]);$('title').textContent=notes[0];$('detail').textContent=notes[1];$('take').textContent=notes[2];$('count').textContent='0'+(step+1)+' / 05';$('prev').disabled=!step;$('advance').textContent=step===4?'最初へ ↺':'次へ →';$('auto').textContent=timer?'Ⅱ 一時停止':'▷ 自動再生';animate('slice')}
-function go(i){clearInterval(timer);timer=null;step=i;stage()}
-Array.from($('steps').children).forEach((el,i)=>el.onclick=()=>go(i))
-$('prev').onclick=()=>go(Math.max(0,step-1));$('advance').onclick=()=>go((step+1)%5)
-$('river').onclick=()=>{meal=false;go(step)};$('meal').onclick=()=>{meal=true;go(step)}
-$('auto').onclick=()=>{if(timer)return go(step);if(step===4)step=0;timer=setInterval(()=>{if(step===3)go(4);else{step++;stage()}},5500);stage()}
-stage()
-function motion(){document.documentElement.classList.toggle('still',paused);$('motion').textContent=paused?'▶':'Ⅱ';$('motion').title=paused?'動きを再開':'動きを止める';$('motion').setAttribute('aria-label',$('motion').title)}
-$('motion').onclick=()=>{paused=!paused;motion()};motion();$('motion').addEventListener('click',()=>{if(paused)go(step)});$('topic').onchange=compare;compare()
-</script></html>
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Model Atlas — 生成AIの内部構造</title>
+    <meta
+      name="description"
+      content="GPTとClaudeの4モデルを同じ依頼で読み比べ、ルールベースからTransformerまでを動く図で学ぶ。"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <a class="brand" href="#top"
+          ><svg width="36" height="36" viewBox="0 0 40 40" id="logo" aria-hidden="true"></svg>Model Atlas</a
+        >
+        <nav>
+          <a href="#models">モデル比較</a><a href="#inside">モデルの内部</a><a href="#history">AIの進化</a
+          ><a href="#refs">参考資料</a><button class="motion" id="motion" aria-label="動きを止める">Ⅱ</button>
+        </nav>
+      </header>
+      <main id="top">
+        <div class="hero">
+          <div class="intro">
+            <h1>AIはどう<br />答えをつくる？</h1>
+            <p>
+              同じ質問でも、モデルが変わると何が変わるのか。<br />GPTとClaudeの4モデルを比べながら、<br />言葉を読み、答えを生み出す仕組みを探ります。
+            </p>
+            <div class="actions">
+              <a class="primary" href="#inside">内部構造をたどる</a><a href="#models">4モデルを比較</a>
+            </div>
+          </div>
+          <div class="art">
+            <svg
+              id="stack"
+              viewBox="0 0 620 540"
+              role="img"
+              aria-label="上からトークン、埋め込み、自己注意、特徴変換、次の語の予測へと流れる模式図"
+            ></svg>
+          </div>
+        </div>
+        <section id="inside">
+          <h2>答えが生まれる5段階</h2>
+          <p>
+            共通の指示は「文末の『はし』を漢字一字で答えて」です。図では指示の部分を省いています。例文を変えて、どの段階で「橋」と「箸」の違いが現れるか見てみましょう。
+          </p>
+          <div class="bench">
+            <div class="examples">
+              <button id="river">川を渡るときの「はし」</button><button id="meal">ごはんを食べるときの「はし」</button>
+            </div>
+            <div id="steps"></div>
+            <div class="cut">
+              <div><svg id="slice" viewBox="0 0 420 270" role="img"></svg></div>
+              <div aria-live="polite">
+                <small id="count"></small>
+                <h3 id="title"></h3>
+                <p id="detail"></p>
+                <p id="take"></p>
+              </div>
+            </div>
+            <div class="transport">
+              <button id="prev">← 戻る</button><button id="auto"></button><button id="advance">次へ →</button>
+            </div>
+          </div>
+          <p class="note">
+            典型的なデコーダー型Transformerの概念図です。語の区切り、色、線の太さ、候補の割合は教材用の例です。各製品の層数や内部の計算値は示していません。
+          </p>
+          <details>
+            <summary>層を重ねると、何が変わる？</summary>
+            <p>
+              一つのブロックでは、自己注意で位置どうしの情報を混ぜ、フィードフォワード層で各位置の特徴を変換します。残差接続は変換前の情報を結果に足し、正規化は値の尺度を整えます。図ではこの繰り返しを一組にまとめました。
+            </p>
+            <p>
+              文章を生成するときは、選んだトークンを文脈に追加し、次の候補を計算します。学習時には予測の誤差をもとに重みを更新しますが、通常の回答生成では重みを固定したまま、入力に応じて各層の数値が変わります。
+            </p>
+          </details>
+        </section>
+        <section id="models">
+          <div class="row">
+            <div>
+              <h2>同じ依頼、4つの答え方</h2>
+              <p>テーマを切り替えて、どこに着目すると役立つかを読み比べてみましょう。</p>
+            </div>
+            <label
+              >依頼のテーマ<select id="topic">
+                <option>Web開発</option>
+                <option>旅行計画</option>
+                <option>企画提案</option>
+              </select></label
+            >
+          </div>
+          <div class="prompt"><b>共通の依頼</b><span id="question"></span></div>
+          <p class="note" style="margin-top: 14px">
+            得意分野は各社の公式説明に基づきます。工程図と回答は特徴を説明するための作例です。図は上から下へ読み、折り返しは再検証、合流は条件の比較を表します。実際の出力や内部の思考過程を記録したものではありません。
+          </p>
+          <div id="cards" class="grid" aria-live="polite"></div>
+          <p class="note">
+            使い分けの目安：日常の作業を幅広く任せるならSol、試行と検証を重ねるならAstra。判断の難しい案件はOpus、仕様の決まった制作はSonnetから。実際の応答は指示やツール、推論設定でも変わります。
+          </p>
+          <p class="note">
+            Claudeの2モデルは、12月21日に後継の<a
+              href="https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6"
+              target="_blank"
+              rel="noopener noreferrer"
+              >Opus 5.6とSonnet 5.6 ↗</a
+            >が公開されました。ここでの説明は5.5の公式発表に基づきます。
+          </p>
+        </section>
+        <section id="history">
+          <h2>「はし」は、橋？ それとも箸？</h2>
+          <p>
+            昔の対話プログラムから今の言語モデルまで、同じ言葉の扱い方を比べます。<br />Transformerはニューラルネットワークの一種。大きな工夫は、文中の離れた語も直接関連づけられることです。
+          </p>
+          <div class="tabs" id="tabs">
+            <button>ルール型</button><button>ニューラル網</button><button>Transformer</button><button>生成AI</button>
+          </div>
+          <div class="lab">
+            <div class="row">
+              <h3 id="phrase"></h3>
+              <div class="controls"><button id="swap">例文を切替 ⇄</button><button id="next">次の方式 →</button></div>
+            </div>
+            <div id="scene" aria-live="polite"></div>
+          </div>
+          <p class="note" style="margin-top: 16px">
+            図は各方式の特徴を切り出した教材です。線の太さや単語の区切りは説明用で、4モデルの実測値や固有の設計を示すものではありません。
+          </p>
+        </section>
+        <section id="refs">
+          <h2>参考資料</h2>
+          <p>各社のモデル発表と、仕組みを解説した原論文・教材</p>
+          <div id="links"></div>
+        </section>
+      </main>
+      <footer>Model Atlas（2026年12月17日に確認。後継モデルの注記は12月23日）<a href="#">先頭へ ↑</a></footer>
+    </div>
+    <script src="app.js"></script>
+  </body>
+</html>

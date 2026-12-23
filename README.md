@@ -9,6 +9,9 @@
 | そらならべ | `weather/` | 日本の天気を、ならべて見る |
 | くもみち | `gcp-cert/` | Google Cloud 認定 全冠ナビ（非公式） |
 | おくるまえに | `mail-check/` | 送信前のメール点検 |
+| 用語航路 | `capm-kouro/` | CAPM を短い日数で一巡するケース問題と用語帳（非公式） |
+| Model Atlas | `model-atlas/` | 生成AIの内部構造を動く図で学ぶ |
+| Astra Guide | `astra-63/` | GPT-6.3 Astra の体験デモと用途別比較（非公式） |
 | つつみかた | `tsutsumi/` | ご祝儀・香典・お年玉の金額と包み方の早見ナビ |
 
 ---
@@ -69,7 +72,7 @@ python3 love-type/tools/build_standalone.py out.html --fragment # Artifact用（
 
 > 15 の認定を、ひとつの道に。
 
-Google Cloud の現行認定資格 15 種（Foundational 2 / Associate 3 / Professional 10、ベータの Agentic Architect を含む）の
+Google Cloud の現行認定資格 15 種（Foundational 2 / Associate 3 / Professional 10）の
 出題範囲・試験情報・最新の変更点をまとめ、演習と学習計画で全冠取得を支援する非公式アプリ。
 `gcp-cert/index.html` をブラウザで開くだけ（ビルド・サーバー不要）。
 
@@ -92,8 +95,7 @@ Google Cloud の現行認定資格 15 種（Foundational 2 / Associate 3 / Profe
 
 - 資格一覧・試験時間・問題数・受験料・言語・有効期間・推奨経験・**ドメイン名**は、各資格の公式ページ
   （`https://cloud.google.com/learn/certification/<slug>`）で確認した値。
-- **配点比率**は公式の試験ガイド PDF（`services.google.com`）が作成環境のネットワーク制限で取得できなかったため、
-  資格ごとに「公式HTML / 二次情報 / 未確認」を明示している。未確認の資格は模試を均等配分で出題する。
+- **配点比率**は15資格とも公式の試験ガイド PDF（`services.google.com`）で確認した値（2026-12-23）。模試はこの比率で出題する。
 - 演習問題（210 問）は公開されている出題範囲をもとに作成した**オリジナル問題**で、実際の試験問題ではない。
 - 公式の合格点は非公開。模試の 70% ラインは本アプリの目安。
 

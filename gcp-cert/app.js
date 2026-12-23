@@ -199,7 +199,7 @@
     if (exp) meta = `<span>有効期限 ${esc(exp.exp)}</span><span class="${exp.left < 90 ? "chip warn" : ""}">${exp.left >= 0 ? "残り" + exp.left + "日" : "失効"}</span>`;
     else if (x.examDate) meta = `<span>受験予定 ${esc(x.examDate)}</span><span class="tnum">準備度 ${r}%</span>`;
     return `<a class="cc ${x.status === "passed" ? "passed" : ""}" href="#/cert/${c.id}" style="--c:${c.color}">
-      <div class="cc-top"><span class="cc-abbr">${esc(c.abbr)} · ${esc(levelJa(c))}${c.beta ? " · β" : ""}</span><span class="chip ${S.cls}">${S.ja}</span></div>
+      <div class="cc-top"><span class="cc-abbr">${esc(c.abbr)} · ${esc(levelJa(c))}</span><span class="chip ${S.cls}">${S.ja}</span></div>
       <div class="cc-name">${esc(c.name)}</div>
       <div class="bar" aria-hidden="true"><i style="width:${pct(s.mastery)}%;background:${c.color}"></i></div>
       <div class="cc-meta">${meta}</div></a>`;
@@ -219,9 +219,9 @@
       <section class="card pad hero">
         ${ring(passed.length / CERTS.length, passed.length + " / " + CERTS.length, "全冠まで")}
         <div>
-          <div class="eyebrow">Google Cloud Certification · ${CERTS.length} exams</div>
+          <div class="eyebrow">Google Cloud 認定 ${CERTS.length} 資格</div>
           <h1>${passed.length === CERTS.length ? "全冠達成、おめでとうございます。" : "全冠まで、あと " + (CERTS.length - passed.length) + " 資格。"}</h1>
-          <p>現行の Google Cloud 認定 ${CERTS.length} 種（ベータ含む）の出題範囲・最新の変更点・演習・模試・学習計画をひとつに。情報は ${esc(GC.meta.checkedAt)} 時点。</p>
+          <p>現行の Google Cloud 認定 ${CERTS.length} 種の出題範囲・最新の変更点・演習・模試・学習計画をひとつに。試験情報は ${esc(GC.meta.checkedAt)}、配点と Agentic Architect は ${esc(GC.meta.weightsCheckedAt)} に確認。</p>
           <div class="stats">
             <div class="stat"><span>合格済み</span><b class="tnum">${passed.length}<small>/ ${CERTS.length}</small></b></div>
             <div class="stat"><span>残りの受験料（定価）</span><b class="tnum">$${remainFee.toLocaleString()}</b></div>
@@ -271,8 +271,7 @@
      CERT DETAIL
      ============================================================ */
   function weightBadge(c) {
-    if (c.weightSrc === "official-html") return `<span class="chip ok">配点: 公式HTML</span>`;
-    if (c.weightSrc === "secondary") return `<span class="chip warn">配点: 二次情報</span>`;
+    if (c.weightSrc === "official-pdf") return `<span class="chip ok">配点: 公式PDF</span>`;
     return `<span class="chip">配点: 未確認</span>`;
   }
   function viewCert(c) {
@@ -285,7 +284,7 @@
         <div class="eyebrow"><a href="#/" style="text-decoration:none">ホーム</a> / ${esc(levelJa(c))}</div>
         <div class="cert-head">
           <div class="badge" style="--c:${c.color}">${esc(c.abbr)}</div>
-          <div><h1>${esc(c.name)}${c.beta ? ' <span class="chip warn" style="vertical-align:middle">Beta</span>' : ""}</h1>
+          <div><h1>${esc(c.name)}</h1>
           <p>${esc(GC.levels[c.level].label)} · ${c.length}分 · ${esc(c.questions)}${/^[\d-]+$/.test(c.questions) ? " 問" : ""} · $${c.fee}${c.feeNote ? "（" + esc(c.feeNote) + "）" : ""}</p></div>
         </div>
       </div>
@@ -413,7 +412,7 @@
       mode, isMock, title, cert: c, back: c ? "#/cert/" + c.id : "#/review",
       items: qs.map(q => ({ q, order: shuffle(q.o.map((_, i) => i)), sel: [], done: false, flag: false })),
       i: 0,
-      endAt: isMock ? Date.now() + Math.round(c.length * 60000 * qs.length / (c.id === "pde" ? 45 : c.id === "paa" ? 80 : 55)) : null
+      endAt: isMock ? Date.now() + Math.round(c.length * 60000 * qs.length / (c.id === "pde" ? 45 : 55)) : null
     };
     renderQ();
   }
@@ -604,7 +603,7 @@
     Object.keys(CAT).forEach(k => { counts[k] = base.filter(n => n.cat === k).length; });
     const knownAll = NOTES.filter(n => st.known[n.id]).length;
     app.innerHTML = `
-      <div class="page-head"><div class="eyebrow">Knowledge cards · ${NOTES.length} notes</div><h1>学ぶ</h1>
+      <div class="page-head"><div class="eyebrow">学習ノート ${NOTES.length} 件</div><h1>学ぶ</h1>
         <p>問題を解く前のインプット用ノート。<b>基礎</b>（用語・仕組み）→ <b>応用</b>（設計判断）→ <b>頻出</b>（「この要件ならこれ」）の順がおすすめ。</p></div>
       <section class="card pad">
         <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center">
@@ -676,7 +675,7 @@
     const F = flash;
     if (!F.deck.length) {
       app.innerHTML = `<div class="flash"><section class="card pad" style="text-align:center">
-        <div class="eyebrow">Flashcards</div><h1 style="font-size:22px;margin:4px 0">${F.total ? "全部めくりました" : "カードがありません"}</h1>
+        <h1 style="font-size:22px;margin:4px 0">${F.total ? "全部めくりました" : "カードがありません"}</h1>
         ${F.total ? `<p class="muted">${F.total} 枚 · 「もう一度」${F.again} 回</p>` : ""}
         <div class="btn-row" style="justify-content:center"><a class="btn primary" href="${F.back}">ノートに戻る</a></div></section></div>`;
       return;
@@ -716,7 +715,7 @@
     CERTS.forEach(c => certStats(c.id).dom.forEach((d, i) => { if (d.n >= 2 && d.ok / d.n < 0.6) weak.push({ c, i, d }); }));
     weak.sort((a, b) => a.d.ok / a.d.n - b.d.ok / b.d.n);
     app.innerHTML = `
-      <div class="page-head"><div class="eyebrow">Spaced repetition</div><h1>復習</h1>
+      <div class="page-head"><h1>復習</h1>
         <p>正解した問題は 1 → 3 → 7 → 16 → 35 日と間隔をあけて再出題、まちがえた問題は当日に戻ります（Leitner 方式）。</p></div>
       <section class="card pad">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
@@ -767,7 +766,7 @@
     const totalH = plan.rows.reduce((a, r) => a + r.h, 0);
     const fee = plan.rows.reduce((a, r) => a + r.c.fee, 0);
     app.innerHTML = `
-      <div class="page-head"><div class="eyebrow">Study plan</div><h1>学習計画</h1>
+      <div class="page-head"><h1>学習計画</h1>
         <p>未合格の資格をロードマップ順に並べ、週あたりの学習時間から受験目安日を割り出します。</p></div>
       <section class="card pad">
         <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px">
@@ -814,7 +813,7 @@
   function viewUpdates() {
     const m = GC.meta;
     app.innerHTML = `
-      <div class="page-head"><div class="eyebrow">What's new · ${esc(m.checkedAt)} 時点</div><h1>最新情報と出典</h1>
+      <div class="page-head"><div class="eyebrow">${esc(m.checkedAt)} 時点</div><h1>最新情報と出典</h1>
         <p>試験に影響する変更点と、本アプリのデータの確からしさ。</p></div>
       <div class="upd">${m.notes.map(n => `<section class="card pad"><h3>${esc(n.title)}</h3><p>${esc(n.body)}</p>
         <div class="small muted">出典: ${esc(n.src)} · <a href="${esc(n.url)}" target="_blank" rel="noopener">リンク</a></div></section>`).join("")}</div>
@@ -826,7 +825,7 @@
       <section class="card pad scroll-x"><table class="tbl"><thead><tr><th>資格</th><th>試験情報・ドメイン</th><th>配点</th><th>メモ</th></tr></thead><tbody>
         ${CERTS.map(c => `<tr><td><a href="#/cert/${c.id}">${esc(c.abbr)}</a></td><td><span class="chip ok">公式ページ</span></td><td>${weightBadge(c)}</td><td class="small">${esc(c.weightNote)}</td></tr>`).join("")}
       </tbody></table>
-      <p class="note" style="margin:14px 0 0">公式の試験ガイド PDF（services.google.com）は本アプリ作成環境のネットワーク制限で直接取得できなかったため、配点の一部は二次情報です。受験前に必ず各資格ページから最新の試験ガイドを確認してください。</p></section>
+      <p class="note" style="margin:14px 0 0">配点は公式の試験ガイド PDF（services.google.com）で確認した「約」の値で、合計が 100% ちょうどにならない資格があります。受験前に必ず各資格ページから最新の試験ガイドを確認してください。</p></section>
       <h2 class="section-title">提供終了した資格</h2>
       <section class="card pad">${m.retired.map(r => `<p style="margin:0"><b>${esc(r.name)}</b> — ${esc(r.when)}（${esc(r.note)}）</p>`).join("")}</section>
       ${footer()}`;
@@ -838,7 +837,7 @@
   function viewSettings() {
     const n = Object.keys(st.ans).length;
     app.innerHTML = `
-      <div class="page-head"><div class="eyebrow">Settings</div><h1>設定</h1>
+      <div class="page-head"><h1>設定</h1>
         <p>進捗はこのブラウザの localStorage にだけ保存され、外部には送信されません。</p></div>
       <div class="grid">
         <section class="card pad"><h2 style="margin:0 0 10px;font-size:16px">表示</h2>

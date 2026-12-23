@@ -1,5 +1,5 @@
 # リポジトリ直下を Root Directory とする Vercel プロジェクトで配信しないもの（開発用のファイル）。
-# このプロジェクトでトップページと全アプリ（love-type / weather / gcp-cert / mail-check）を配信する。
+# このプロジェクトでトップページと全アプリ（love-type / weather / gcp-cert / mail-check / capm-kouro / model-atlas / astra-63）を配信する。
 # gcp-cert/ と mail-check/ は、Root Directory を指定した別プロジェクトとしても配信できる
 # （その場合は各フォルダの vercel.json と .vercelignore が使われる）。
 /love-type/tools

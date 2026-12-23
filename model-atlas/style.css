@@ -1,0 +1,588 @@
+/* Model Atlas
+   理科の図版のように、墨色の台紙に琥珀色の線で仕組みを描く。
+   琥珀＝いま注目している流れ、青緑＝結果や比較の相手。書体は BIZ UDPGothic の1系統（小さな図中の文字が読みやすいため）。 */
+
+:root {
+  color-scheme: dark;
+  --bg: #14150f;
+  --ink: #f5f3ea;
+  --sub: #c2c0b2;
+  --line: #3a3b32;
+  --accent: #efb458;
+  --panel: #1c1d16;
+}
+
+* {
+  box-sizing: border-box;
+}
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 24px;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font:
+    16px/1.9 "BIZ UDPGothic",
+    "Hiragino Sans",
+    "Noto Sans JP",
+    sans-serif;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+  word-break: auto-phrase;
+}
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+p {
+  color: var(--sub);
+  text-wrap: pretty;
+}
+a,
+button {
+  color: inherit;
+  text-decoration: none;
+}
+button,
+select {
+  font: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+a,
+button,
+select {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+}
+p a {
+  display: inline;
+  min-height: 0;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+a:hover,
+button:hover {
+  color: var(--accent);
+}
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+  color: var(--sub);
+}
+
+.wrap {
+  width: min(1280px, 90%);
+  margin: auto;
+}
+header,
+nav,
+.brand,
+.row,
+.controls,
+footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+header {
+  height: 82px;
+  border-bottom: 1px solid var(--line);
+}
+.brand {
+  gap: 11px;
+  font-size: 20px;
+  font-weight: 700;
+}
+nav {
+  gap: 32px;
+  font-size: 14px;
+}
+.motion {
+  width: 44px;
+  border: 1px solid #7b7a6c;
+  border-radius: 4px;
+}
+
+/* 先頭：左に問い、右に断面図 */
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: 40px;
+  align-items: center;
+  padding: 56px 0 64px;
+}
+h1 {
+  font-size: clamp(40px, 5vw, 76px);
+  line-height: 1.3;
+  letter-spacing: -0.03em;
+}
+.intro p {
+  max-width: 30em;
+  margin-top: 24px;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 28px;
+  margin-top: 32px;
+  font-size: 15px;
+  font-weight: 700;
+}
+.actions a + a {
+  text-decoration: underline;
+  text-decoration-color: #8d8a7c;
+  text-underline-offset: 6px;
+}
+.primary {
+  min-height: 50px;
+  padding: 0 24px;
+  border-radius: 4px;
+  background: var(--accent);
+  color: var(--bg);
+}
+.primary:hover {
+  background: #ffd594;
+  color: var(--bg);
+}
+#stack {
+  display: block;
+  width: 100%;
+  max-height: 640px;
+  overflow: visible;
+}
+.art svg text {
+  font-size: 17px;
+  fill: var(--ink);
+}
+.art svg .lit text {
+  font-size: 20px;
+  font-weight: 700;
+  fill: var(--bg);
+}
+
+section {
+  padding: 88px 0;
+  border-top: 1px solid var(--line);
+}
+h2 {
+  margin-bottom: 16px;
+  font-size: clamp(27px, 3vw, 44px);
+  line-height: 1.4;
+  letter-spacing: -0.02em;
+}
+section > p {
+  max-width: 46em;
+}
+.note {
+  margin-top: 16px;
+  font-size: 13px;
+}
+
+/* 5段階の図 */
+.bench {
+  margin: 36px 0 0;
+  padding: 32px clamp(16px, 3vw, 44px);
+  background: var(--panel);
+}
+.examples,
+.transport,
+#steps {
+  display: flex;
+  align-items: center;
+}
+.examples {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.examples button,
+.transport button,
+.controls button {
+  padding: 0 18px;
+  border: 1px solid #7b7a6c;
+  border-radius: 4px;
+  font-size: 14px;
+}
+.examples [aria-pressed="true"],
+#advance {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--bg);
+  font-weight: 700;
+}
+#steps {
+  margin-top: 24px;
+}
+#steps button {
+  flex: 1;
+  justify-content: flex-start;
+  gap: 10px;
+  padding: 10px 0;
+  color: var(--sub);
+  border-bottom: 3px solid var(--line);
+}
+#steps b {
+  font-size: 20px;
+}
+#steps button[aria-pressed="true"] {
+  color: var(--ink);
+  border-color: var(--accent);
+  font-weight: 700;
+}
+.cut {
+  display: grid;
+  grid-template-columns: 1.18fr 1fr;
+  gap: 5%;
+  align-items: center;
+  min-height: 360px;
+  padding: 28px 0;
+}
+.cut svg {
+  display: block;
+  width: 100%;
+  max-height: 380px;
+}
+.cut small {
+  color: var(--sub);
+  font-size: 14px;
+}
+.cut h3 {
+  margin: 4px 0 14px;
+  font-size: clamp(21px, 2vw, 28px);
+  line-height: 1.5;
+}
+#take {
+  margin-top: 18px;
+  padding-left: 14px;
+  border-left: 3px solid var(--accent);
+  color: var(--ink);
+}
+.transport {
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+#auto {
+  border-color: transparent;
+}
+details {
+  margin-top: 24px;
+  border-block: 1px solid var(--line);
+}
+summary {
+  padding: 18px 0;
+  cursor: pointer;
+}
+details p {
+  max-width: 52em;
+  margin-bottom: 16px;
+}
+
+/* 4モデルの比較 */
+.row {
+  flex-wrap: wrap;
+  align-items: end;
+  margin-bottom: 28px;
+}
+label {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 14px;
+  color: var(--sub);
+}
+select {
+  padding: 0 14px;
+  border: 1px solid #7b7a6c;
+  border-radius: 4px;
+  background: var(--panel);
+  color: var(--ink);
+  font-size: 15px;
+}
+.prompt {
+  display: flex;
+  align-items: baseline;
+  gap: 20px;
+  padding: 20px 0;
+  border-block: 1px solid var(--line);
+  font-size: 18px;
+}
+.prompt b {
+  flex: none;
+  font-size: 13px;
+  color: var(--accent);
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin: 36px 0;
+}
+.model {
+  padding-inline: clamp(14px, 2vw, 28px);
+  border-left: 1px solid var(--line);
+}
+.model:first-child {
+  padding-left: 0;
+  border: 0;
+}
+.model:last-child {
+  padding-right: 0;
+}
+.model small {
+  font-size: 13px;
+  color: var(--sub);
+}
+.model h3 {
+  margin: 2px 0 12px;
+  font-size: clamp(19px, 1.6vw, 23px);
+  line-height: 1.4;
+}
+.model svg {
+  display: block;
+  width: 100%;
+  max-height: 150px;
+  margin-bottom: 16px;
+}
+.model p {
+  font-size: 15px;
+}
+.model strong {
+  display: block;
+  margin-bottom: 6px;
+}
+.sample {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  font-size: 15px;
+}
+.sample b {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 13px;
+  color: var(--accent);
+}
+.model > a,
+#refs #links a {
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+#links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 28px;
+  margin-top: 12px;
+}
+
+/* 方式の移り変わり */
+.tabs {
+  display: flex;
+  gap: 28px;
+  margin-top: 32px;
+  border-bottom: 1px solid var(--line);
+}
+.tabs button {
+  min-width: 44px;
+  margin-bottom: -1px;
+  border-bottom: 3px solid transparent;
+  color: var(--sub);
+}
+.tabs button[aria-pressed="true"] {
+  color: var(--ink);
+  border-color: var(--accent);
+  font-weight: 700;
+}
+.lab {
+  padding: 32px clamp(16px, 3vw, 44px);
+  background: var(--panel);
+}
+.lab h3 {
+  font-size: clamp(18px, 2vw, 26px);
+}
+.controls {
+  gap: 8px;
+}
+.viz {
+  display: block;
+  width: 100%;
+  max-width: 860px;
+  margin: 24px auto 40px;
+}
+.split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 40px;
+}
+.split strong {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--accent);
+}
+
+footer a { flex: none; }
+footer {
+  padding: 24px 0 40px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  color: var(--sub);
+}
+
+/* 図の動き。右上のボタンと「視差効果を減らす」で止まる */
+.signal {
+  stroke-dasharray: 2 32;
+  stroke-linecap: round;
+  animation: dash 1.7s linear infinite;
+}
+.trace {
+  stroke-dasharray: 8 18;
+  animation: dash 2s linear infinite;
+}
+.lit {
+  animation: lit 6s infinite;
+}
+.token {
+  animation: token 3s infinite;
+}
+@keyframes dash {
+  to {
+    stroke-dashoffset: -34;
+  }
+}
+@keyframes lit {
+  0%,
+  38%,
+  100% {
+    opacity: 0.75;
+  }
+  15% {
+    opacity: 1;
+  }
+}
+@keyframes token {
+  0%,
+  33% {
+    opacity: 0;
+  }
+  50%,
+  100% {
+    opacity: 1;
+  }
+}
+.still :is(.signal, .trace, .lit, .token) {
+  animation: none;
+}
+
+@media (max-width: 1000px) {
+  .grid {
+    grid-template-columns: repeat(2, 1fr);
+    row-gap: 44px;
+  }
+  .model:nth-child(odd) {
+    padding-left: 0;
+    border: 0;
+  }
+  nav {
+    gap: 18px;
+  }
+}
+
+@media (max-width: 760px) {
+  header {
+    height: 66px;
+  }
+  nav a:not(:first-child) {
+    display: none;
+  }
+  .hero {
+    grid-template-columns: 1fr;
+    gap: 24px;
+    padding: 36px 0;
+  }
+  h1 {
+    font-size: 10.4vw;
+  }
+  section {
+    padding: 56px 0;
+  }
+  .art svg text {
+    font-size: 20px;
+  }
+  .examples {
+    display: grid;
+  }
+  #steps button {
+    flex-direction: column;
+    gap: 0;
+    font-size: 12px;
+    align-items: center;
+  }
+  .cut {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    padding: 20px 0;
+  }
+  .transport button {
+    padding: 0 12px;
+  }
+  .prompt {
+    display: block;
+    font-size: 16px;
+  }
+  .prompt b {
+    display: block;
+  }
+  .row {
+    align-items: start;
+  }
+  .grid {
+    grid-template-columns: 1fr;
+  }
+  .model,
+  .model:nth-child(n) {
+    padding: 0;
+    border: 0;
+  }
+  .model + .model {
+    padding-top: 28px;
+    border-top: 1px solid var(--line);
+  }
+  .model svg {
+    max-width: 320px;
+  }
+  .tabs {
+    gap: 0;
+    justify-content: space-between;
+  }
+  .tabs button {
+    font-size: 14px;
+  }
+  .split {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
