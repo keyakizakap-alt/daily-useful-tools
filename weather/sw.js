@@ -2,10 +2,19 @@
  *   アプリ本体（HTML / JS / アイコン）だけをキャッシュし、
  *   天気・警報・タイルなどの外部 API は一切キャッシュしない。
  *   予報の中身は app.js 側が localStorage に 3 時間だけ持つ。
+ *   ページは「.html なし」の URL（./）で持つ。本番の vercel.json は cleanUrls のため
+ *   index.html へのアクセスは 308 リダイレクトになり、リダイレクトされた応答は
+ *   画面遷移に使えない（オフラインで開けなくなる）。tests/weather-sw.test.mjs が検査する。
  */
-const CACHE = "soranarabe-shell-v4";
-const SHELL = ["./", "./index.html", "./app.js", "./manifest.webmanifest",
+const CACHE = "soranarabe-shell-v5";
+const SHELL = ["./", "./app.js", "./manifest.webmanifest",
                "./icon-192.png", "./icon-512.png"];
+
+// リダイレクトを経た応答は画面遷移に使えないため、中身だけを詰め直して返す
+function clean(res) {
+  if (!res || !res.redirected) return res;
+  return res.blob().then(body => new Response(body, { status: res.status, statusText: res.statusText, headers: res.headers }));
+}
 
 self.addEventListener("install", ev => {
   ev.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -32,13 +41,16 @@ self.addEventListener("fetch", ev => {
   ev.respondWith(
     fetch(req)
       .then(res => {
-        if (res && res.ok) {
+        // リダイレクトを経た応答はキャッシュしない（オフライン時の画面遷移で使えないため）
+        if (res && res.ok && !res.redirected) {
           const copy = res.clone();
           caches.open(CACHE).then(c => c.put(req, copy)).catch(() => {});
         }
         return res;
       })
-      .catch(() => caches.match(req).then(hit => hit || caches.match("./index.html")))
+      .catch(() => caches.match(req)
+        .then(hit => hit || caches.match("./"))
+        .then(hit => (hit ? clean(hit) : Response.error())))
   );
 });
 
