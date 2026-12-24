@@ -1,0 +1,19 @@
+{
+  "id": "./",
+  "name": "つつみかた — ご祝儀・香典・お年玉の早見ナビ",
+  "short_name": "つつみかた",
+  "description": "結婚祝い・出産祝い・香典・法要・お年玉・お見舞いの金額の目安、のし袋と水引、表書き、お札の入れ方、中袋の大字を一画面で確認できます。通信・保存なし。",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f7f3ec",
+  "theme_color": "#a3243b",
+  "lang": "ja",
+  "dir": "ltr",
+  "categories": ["lifestyle", "utilities"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
